@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Changes the gh-pages branch, which GitHub Pages serves.
-#   publish.sh site DIR         replace the live site with DIR, keeping PR previews
+#   publish.sh site DIR         replace the live site with DIR, keeping open PRs' previews
 #   publish.sh preview N DIR    replace PR N's preview with DIR
 #   publish.sh remove N         delete PR N's preview
 # Runs can overlap: when another one pushes first, this starts again from its result.
@@ -37,6 +37,13 @@ for try in 1 2 3 4 5 6; do
     site)
       find . -mindepth 1 -maxdepth 1 ! -name .git ! -name pr-preview ! -name CNAME -exec rm -rf {} +
       cp -R "$src/." .
+      # Drop previews of closed PRs. If GitHub can't say, keep them.
+      for d in pr-preview/pr-*/; do
+        [ -d "$d" ] || continue
+        num=$(basename "$d"); num=${num#pr-}
+        state=$(gh api "repos/$GITHUB_REPOSITORY/pulls/$num" --jq .state 2>/dev/null || echo unknown)
+        if [ "$state" = closed ]; then rm -rf "$d"; fi
+      done
       touch .nojekyll ;;
     preview)
       rm -rf "pr-preview/pr-$n"; mkdir -p "pr-preview/pr-$n"
