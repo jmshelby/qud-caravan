@@ -38,4 +38,4 @@ node .github/scripts/check.mjs    # the check every PR runs
 
 ## License
 
-All rights reserved. The code is public so people can send changes, and any other use needs permission. See [LICENSE](LICENSE), and [CONTRIBUTING.md](CONTRIBUTING.md) before opening a pull request.
+All rights reserved. The code is public so people can send changes, and any other use needs permission from [Jacob M Shelby](https://jakeshelby.com). See [LICENSE](LICENSE), and [CONTRIBUTING.md](CONTRIBUTING.md) before opening a pull request.

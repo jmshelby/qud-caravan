@@ -2,7 +2,7 @@
 
 Fixes, ideas and new tools are welcome. Before you put time in, please know how this project is licensed:
 
-- **It is not open source.** The code is public so that people can send changes. Other uses need permission. See [LICENSE](LICENSE).
+- **It is not open source.** The code is public so that people can send changes. Other uses need permission from [Jacob M Shelby](https://jakeshelby.com). See [LICENSE](LICENSE).
 - **You agree to the [Contributor Agreement](CLA.md) when you open a pull request.** You keep the copyright in your work, and the owner may use it in any way, including selling the project, without paying you.
 
 ## Sending a change

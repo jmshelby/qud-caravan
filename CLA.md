@@ -2,7 +2,7 @@
 
 Version 1
 
-This is an agreement between you and Jake Shelby ("the Owner"), who owns Qud Caravan ("the Project"). You accept it by ticking the agreement box in your pull request. It covers everything you submit to the Project, in that pull request and later ones ("your Contributions").
+This is an agreement between you and Jacob M Shelby ("the Owner"), who owns Qud Caravan ("the Project"). You accept it by ticking the agreement box in your pull request. It covers everything you submit to the Project, in that pull request and later ones ("your Contributions").
 
 **In short:** you keep the copyright in what you write, and the Owner may use it in any way, including selling it, without asking or paying you.
 
