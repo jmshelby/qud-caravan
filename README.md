@@ -35,3 +35,7 @@ node .github/scripts/check.mjs    # the check every PR runs
 - **Publishing:** a push to `main` runs the check, then puts `site/` live.
 - **PR previews:** a PR from a branch in this repo gets a preview at `/qud-caravan/pr-preview/pr-N/`, linked in a comment.
 - **PRs from forks:** these get a preview only when a maintainer runs the [Preview workflow](https://github.com/jmshelby/qud-caravan/actions/workflows/preview.yml) with the PR's number, because it puts someone else's page on this site's address. Look through the changes first, and run it again after new commits.
+
+## License
+
+All rights reserved. The code is public so people can send changes, and any other use needs permission from [Jacob M Shelby](https://jakeshelby.com). See [LICENSE](LICENSE), and [CONTRIBUTING.md](CONTRIBUTING.md) before opening a pull request.
