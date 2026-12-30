@@ -1,0 +1,16 @@
+# Checks the pages on every PR. deploy.yml runs the same check before anything goes live.
+name: CI
+on:
+  pull_request:
+  workflow_call:
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version: 22 }
+      - run: node .github/scripts/check.mjs
