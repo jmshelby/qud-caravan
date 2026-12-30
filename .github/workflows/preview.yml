@@ -1,46 +1,53 @@
 # Puts a copy of a PR's site/ at https://jmshelby.github.io/qud-caravan/pr-preview/pr-N/ and links it in a comment.
 #
-# A PR from a branch here gets one on every push. A PR from a fork gets one only when a maintainer adds the
-# "preview" label, for the commit it was added to: anyone can open one, and it would be public on our address.
+# A PR from a branch here gets one on every push. A PR from a fork gets one only when a maintainer runs this
+# workflow by hand with its number: anyone can open one, and it would be public on our address.
 #
-# SECURITY: pull_request_target gives this job a token that can write to the repo, even for a fork's PR.
-# So it must never run anything from the PR. It checks out main, takes the PR's site/ files as plain data,
-# and only copies them. Don't add a checkout, install or build of the PR's code here.
+# A run by hand holds a token that can write to the repo, so it must never run anything from the PR. It takes
+# the PR's site/ files as plain data and only copies them. Don't add an install or build of the PR's code here.
+# (GitHub gives a fork's own PR runs a read-only token, so the automatic path can't publish them anyway.)
+#
+# A PR closed from a branch here drops its preview at once. A fork's is dropped by the next deploy.
 name: Preview
 on:
-  pull_request_target:
-    types: [opened, reopened, synchronize, labeled, closed]
+  pull_request:
+    types: [opened, reopened, synchronize, closed]
+  workflow_dispatch:
+    inputs:
+      pr:
+        description: Number of the PR to preview. Look through its changes first.
+        required: true
 permissions:
   contents: write
   pull-requests: write
+env:
+  GH_TOKEN: ${{ github.token }}
+  PR: ${{ inputs.pr || github.event.pull_request.number }}
 jobs:
   preview:
     if: >-
-      github.event.action != 'closed' && github.event.pull_request.state == 'open' && (
-        (github.event.action == 'labeled' && github.event.label.name == 'preview') ||
-        (github.event.action != 'labeled' && github.event.pull_request.head.repo.full_name == github.repository)
-      )
+      github.event_name == 'workflow_dispatch' ||
+      (github.event.action != 'closed' && github.event.pull_request.head.repo.full_name == github.repository)
     runs-on: ubuntu-latest
     timeout-minutes: 10
     concurrency:
-      group: preview-${{ github.event.pull_request.number }}
+      group: preview-${{ inputs.pr || github.event.pull_request.number }}
       cancel-in-progress: true
-    env:
-      GH_TOKEN: ${{ github.token }}
-      PR: ${{ github.event.pull_request.number }}
-      SHA: ${{ github.event.pull_request.head.sha }}
     steps:
       - uses: actions/checkout@v7
-        with: { ref: "${{ github.event.repository.default_branch }}" }
       - name: Take the PR's site files
         run: |
-          git fetch -q --depth=1 origin "$SHA"
+          [[ $PR =~ ^[0-9]+$ ]] || { echo "::error::give the PR's number"; exit 1; }
+          read -r state sha < <(gh api "repos/$GITHUB_REPOSITORY/pulls/$PR" --jq '.state + " " + .head.sha')
+          [ "$state" = open ] || { echo "::error::PR $PR is not open"; exit 1; }
+          echo "SHA=$sha" >> "$GITHUB_ENV"
+          git fetch -q --depth=1 origin "$sha"
           # A symlink could point at a file on this machine and publish it.
-          if git ls-tree -r "$SHA" -- site | grep -Ev '^100(644|755) '; then
+          if git ls-tree -r "$sha" -- site | grep -Ev '^100(644|755) '; then
             echo "::error::site/ may only hold ordinary files"; exit 1
           fi
           mkdir "$RUNNER_TEMP/pr"
-          git archive "$SHA" site | tar -x -C "$RUNNER_TEMP/pr"
+          git archive "$sha" site | tar -x -C "$RUNNER_TEMP/pr"
       - run: .github/scripts/publish.sh preview "$PR" "$RUNNER_TEMP/pr/site"
       - name: Link it on the PR
         run: |
@@ -57,7 +64,7 @@ jobs:
             gh api "repos/$GITHUB_REPOSITORY/issues/$PR/comments" -f body="$body" --silent
           fi
   remove:
-    if: github.event.action == 'closed'
+    if: github.event.action == 'closed' && github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-latest
     timeout-minutes: 10
     concurrency:
@@ -65,8 +72,4 @@ jobs:
       cancel-in-progress: true
     steps:
       - uses: actions/checkout@v7
-        with: { ref: "${{ github.event.repository.default_branch }}", persist-credentials: false }
       - run: .github/scripts/publish.sh remove "$PR"
-        env:
-          GH_TOKEN: ${{ github.token }}
-          PR: ${{ github.event.pull_request.number }}

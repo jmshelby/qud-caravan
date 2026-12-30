@@ -34,7 +34,7 @@ node .github/scripts/check.mjs    # the check every PR runs
 
 - **Publishing:** a push to `main` runs the check, then puts `site/` live.
 - **PR previews:** a PR from a branch in this repo gets a preview at `/qud-caravan/pr-preview/pr-N/`, linked in a comment.
-- **PRs from forks:** these get a preview only when a maintainer adds the `preview` label, because it puts someone else's page on this site's address. Look through the changes first. The label covers the commit it was added to, so remove it and add it again after new commits.
+- **PRs from forks:** these get a preview only when a maintainer runs the [Preview workflow](https://github.com/jmshelby/qud-caravan/actions/workflows/preview.yml) with the PR's number, because it puts someone else's page on this site's address. Look through the changes first, and run it again after new commits.
 
 ## License
 

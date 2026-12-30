@@ -17,6 +17,7 @@ jobs:
     timeout-minutes: 10
     permissions:
       contents: write
+      pull-requests: read
     concurrency:
       group: deploy
       cancel-in-progress: true
