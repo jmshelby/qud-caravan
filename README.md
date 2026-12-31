@@ -6,7 +6,7 @@ Fan-made guides and tools for [Caves of Qud](https://www.cavesofqud.com/).
 
 | Tool | What it does |
 |---|---|
-| [Tinkerbench](https://qud.scoringly.app/tinkerbench/) | Teaches how fights work in twelve short steps, starting from what a die is for, then opens an advanced lab with the full combat math. |
+| [Tinkerbench](https://qud.scoringly.app/tinkerbench/) | Teaches how fights work in thirteen steps for adults new to tabletop games, ending in an advanced lab with the full combat math. |
 
 This is an unofficial fan project. Caves of Qud, its name, art and text belong to Freehold Games, who have not endorsed it.
 
