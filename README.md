@@ -2,11 +2,11 @@
 
 Fan-made guides and tools for [Caves of Qud](https://www.cavesofqud.com/).
 
-**Site:** https://jmshelby.github.io/qud-caravan/
+**Site:** https://qud.scoringly.app/
 
 | Tool | What it does |
 |---|---|
-| [Tinkerbench](https://jmshelby.github.io/qud-caravan/tinkerbench/) | Teaches how fights work in twelve short steps, starting from what a die is for, then opens an advanced lab with the full combat math. |
+| [Tinkerbench](https://qud.scoringly.app/tinkerbench/) | Teaches how fights work in twelve short steps, starting from what a die is for, then opens an advanced lab with the full combat math. |
 
 This is an unofficial fan project. Caves of Qud, its name, art and text belong to Freehold Games, who have not endorsed it.
 
@@ -33,7 +33,8 @@ node .github/scripts/check.mjs    # the check every PR runs
 ```
 
 - **Publishing:** a push to `main` runs the check, then puts `site/` live.
-- **PR previews:** a PR from a branch in this repo gets a preview at `/qud-caravan/pr-preview/pr-N/`, linked in a comment.
+- **Address:** `site/CNAME` holds the domain. The `qud` record for scoringly.app points to `jmshelby.github.io`.
+- **PR previews:** a PR from a branch in this repo gets a preview at `/pr-preview/pr-N/`, linked in a comment.
 - **PRs from forks:** these get a preview only when a maintainer runs the [Preview workflow](https://github.com/jmshelby/qud-caravan/actions/workflows/preview.yml) with the PR's number, because it puts someone else's page on this site's address. Look through the changes first, and run it again after new commits.
 
 ## License

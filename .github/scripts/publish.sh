@@ -48,6 +48,7 @@ for try in 1 2 3 4 5 6; do
     preview)
       rm -rf "pr-preview/pr-$n"; mkdir -p "pr-preview/pr-$n"
       cp -R "$src/." "pr-preview/pr-$n/"
+      rm -f "pr-preview/pr-$n/CNAME"   # names the live site's domain; only counts at the top
       touch .nojekyll ;;
     remove)
       rm -rf "pr-preview/pr-$n" ;;

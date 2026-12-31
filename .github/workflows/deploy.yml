@@ -1,4 +1,4 @@
-# Each push to main puts site/ live at https://jmshelby.github.io/qud-caravan/, once the check has passed.
+# Each push to main puts site/ live at https://qud.scoringly.app/, once the check has passed.
 # Pages serves the gh-pages branch, which also holds the PR previews (pr-preview/).
 name: Deploy
 on:
