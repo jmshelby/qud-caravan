@@ -1,4 +1,4 @@
-# Puts a copy of a PR's site/ at https://jmshelby.github.io/qud-caravan/pr-preview/pr-N/ and links it in a comment.
+# Puts a copy of a PR's site/ at https://qud.scoringly.app/pr-preview/pr-N/ and links it in a comment.
 #
 # A PR from a branch here gets one on every push. A PR from a fork gets one only when a maintainer runs this
 # workflow by hand with its number: anyone can open one, and it would be public on our address.
@@ -51,9 +51,13 @@ jobs:
       - run: .github/scripts/publish.sh preview "$PR" "$RUNNER_TEMP/pr/site"
       - name: Link it on the PR
         run: |
+          # The site's address right now, which a PR that changes site/CNAME hasn't changed yet.
+          git fetch -q --depth=1 origin gh-pages
+          host=$(git show FETCH_HEAD:CNAME 2>/dev/null || true)
+          url="https://${host:-${GITHUB_REPOSITORY_OWNER}.github.io/${GITHUB_REPOSITORY#*/}}/pr-preview/pr-$PR/"
           mark='<!-- pr-preview -->'
           body="$mark
-          Preview of ${SHA::7}: https://${GITHUB_REPOSITORY_OWNER}.github.io/${GITHUB_REPOSITORY#*/}/pr-preview/pr-$PR/
+          Preview of ${SHA::7}: $url
 
           It can take a minute or two to show the newest commit."
           id=$(gh api --paginate "repos/$GITHUB_REPOSITORY/issues/$PR/comments" \
