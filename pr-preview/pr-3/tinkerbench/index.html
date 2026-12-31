@@ -1,0 +1,459 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Tinkerbench: dice and blades of Qud</title>
+<meta name="description" content="A step-by-step beginner's walkthrough of Caves of Qud for people who have never played it or any tabletop game. Twelve short screens explain what the game is, why dice exist, how hitting, armor and damage work, and finally what the game's symbols mean, each with something to tap. Ends in a practice fight and an advanced lab for building two fighters, reading the full combat math and dueling in a dense, terminal-style message log. Teal and desert sunset look with pixel creatures. Roguelike tutorial, RPG dice basics, combat simulator.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Source+Code+Pro:wght@400;700&display=swap">
+<style>
+:root{--bg:#0b2a2a;--deep:#071d1e;--panel:#12403d;--line:#2f6a63;--ink:#f3ecd7;--soft:#bdd2c7;--rust:#ee7444;--gold:#ecc65b;--sky:#84cff5;--off:#1c4a47;--leaf:#7ccb6b}
+*{box-sizing:border-box;min-width:0}html,body{min-height:100%}
+body{color-scheme:dark;margin:0;background:var(--bg);color:var(--ink);font:18px/1.55 "Atkinson Hyperlegible",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{line-height:1.12;margin:0;text-wrap:balance}h1,h2{font-size:clamp(32px,5.6vw,46px);margin-bottom:14px}h2:focus,h1:focus{outline:0}h3{font-size:21px;margin-bottom:8px}
+p{margin:0 0 14px;max-width:60ch}a{color:var(--sky)}.s{font-size:15.5px;color:var(--soft)}
+button,select{font:700 17px "Atkinson Hyperlegible",sans-serif;min-height:48px;border-radius:6px;border:2px solid var(--line);background:var(--panel);color:var(--ink);padding:8px 18px;cursor:pointer}button:hover{border-color:var(--soft)}
+button.go{background:var(--rust);border-color:var(--rust);color:#1c0a03}button[aria-pressed=true]{background:var(--gold);border-color:var(--gold);color:#221a04}select{width:100%}:focus-visible{outline:3px solid var(--sky);outline-offset:2px}
+input[type=range]{width:100%;height:44px;margin:0;accent-color:var(--gold)}.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+main>section{padding:clamp(22px,4vw,48px) max(5vw,18px) 150px;max-width:1080px;margin:auto}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:26px 48px;align-items:start}
+.play{background:var(--deep);border-radius:8px;padding:clamp(16px,2.6vw,26px)}.out{font-size:20px;font-weight:700;min-height:3.1em;margin:16px 0 0}
+.word{background:var(--gold);color:#241b05;border-radius:8px;padding:14px 18px;margin:18px 0;max-width:60ch}.word b{font-size:20px}.word p{margin:10px 0 0}.word p:first-child{margin:0}
+.core{border-top:2px solid var(--line);padding-top:12px;margin-top:18px;font-size:16.5px;color:var(--soft)}.core b{color:var(--ink)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+
+<style>
+header{display:flex;gap:14px;align-items:center;padding:12px max(5vw,18px);background:var(--deep)}header b,#back,#lback{white-space:nowrap;flex:none}header select{margin-left:auto;flex:0 1 300px;font-size:16px}
+.prog{height:6px;background:var(--off)}.prog i{display:block;height:100%;background:var(--gold);transition:width .3s}
+footer{position:fixed;left:0;right:0;bottom:0;background:var(--deep);border-top:2px solid var(--line);padding:10px max(5vw,18px);display:flex;justify-content:space-between;gap:12px;z-index:5}#next{flex:0 1 420px}
+</style>
+<header><button id="lback">‹ Steps</button><b id="stepn">Qud from zero</b><select id="jump" aria-label="Jump to a step"></select></header><div class="prog"><i id="bar"></i></div>
+<main>
+
+<style>
+.grid{display:grid;grid-template-columns:repeat(8,1fr);gap:2px;background:#0f3634;padding:2px;border-radius:6px}.grid div{aspect-ratio:1;background:#1c5450;display:grid;place-items:center}.grid svg{width:84%;height:auto}
+.pad{display:grid;grid-template-columns:repeat(3,64px);gap:6px;justify-content:center;margin-top:14px}.pad button{padding:0;font-size:22px}
+</style>
+<section id="game"><p class="s"><a href="../">Qud Caravan</a> / <b>Tinkerbench</b>, dice and blades of Qud. An unofficial fan guide.</p><h1 tabindex="-1">What is Caves of Qud?</h1><div class="two"><div>
+<p>It’s a computer game about surviving in a strange, far-future desert. You make one character, wander out of a village, explore ruins, meet odd creatures, and fight the ones that want to eat you.</p>
+<p>The graphics are simple: small tiles on a grid. The depth is in the decisions, because <b>nothing moves until you do</b>. You take a step, then everyone else takes one. You can think for as long as you like.</p>
+<p>Characters die a lot. That’s normal. In “Classic” mode death is final, but “Roleplay” mode brings you back at the last village you reached.</p>
+<p class="core"><b>This guide teaches the core idea.</b> It covers one thing, the melee attack, which means fighting at arm’s length. Real play adds more, and each step says what it leaves out. Here, for example, turns aren’t always one for one: every creature has a <b>Quickness</b> score (QN). 100 is normal, and a higher score acts more often.</p>
+</div><div class="play"><h3>Try it: walk toward the creature</h3><div class="grid" id="map" role="img" aria-label="A small map with you and a creature"></div>
+<div class="pad"><span></span><button data-m="0,-1" aria-label="Up">↑</button><span></span><button data-m="-1,0" aria-label="Left">←</button><button data-m="0,1" aria-label="Down">↓</button><button data-m="1,0" aria-label="Right">→</button></div><p class="out" id="mapo" aria-live="polite">You are on the left. It is waiting for you to move.</p></div></div></section>
+
+<section id="table"><h2 tabindex="-1">Why does it use dice?</h2><div class="two"><div>
+<p>Long before games like this, people played adventure games sitting around a table. Dungeons &amp; Dragons is the famous one. These are called <b>tabletop games</b>.</p>
+<p>One person describes the world: “A wolf blocks the path.” You say what you do: “I swing my sword at it!”</p>
+<p>But does the sword hit? If you decide, you’d always win. If the storyteller decides, it feels unfair. So you <b>roll a die</b> and let luck decide.</p>
+<p>Caves of Qud borrows that idea. When you attack, the computer rolls for you, out of sight.</p>
+<p class="core"><b>This is the core idea.</b> One roll against one target number is behind everything that follows. The real game also adds bonuses and penalties, which start in step 8.</p>
+</div><div class="play"><svg viewBox="0 0 360 156" style="width:100%;display:block" role="img" aria-label="Four people around a table with a die in the middle"><g fill="#ecc65b"><circle cx="110" cy="22" r="18"/><circle cx="250" cy="22" r="18"/></g><path d="M80 66q30-44 60 0zM220 66q30-44 60 0z" fill="#84cff5"/><ellipse cx="180" cy="104" rx="128" ry="50" fill="#7c4133"/><ellipse cx="180" cy="96" rx="128" ry="50" fill="#c4683c"/><g fill="#7a4a2c"><circle cx="28" cy="76" r="18"/><circle cx="332" cy="76" r="18"/></g><path d="M2 134q26-60 52 0zM306 134q26-60 52 0z" fill="#ee7444"/><path d="M104 96l28-12 24 12-28 12zM210 104l26-10 22 12-26 10z" fill="#f3ecd7"/><rect x="168" y="78" width="28" height="28" rx="4" fill="#fff"/><g fill="#1c0a03"><circle cx="175" cy="85" r="2.6"/><circle cx="189" cy="85" r="2.6"/><circle cx="182" cy="92" r="2.6"/><circle cx="175" cy="99" r="2.6"/><circle cx="189" cy="99" r="2.6"/></g></svg>
+<h3 style="margin-top:16px">Try it: jump across a pit</h3><p>The storyteller says you need a 4 or more.</p><div class="row"><button class="go" id="jumpb">Roll the die</button><span id="jumpd"></span></div><p class="out" id="jumpo" aria-live="polite"></p></div></div></section>
+
+<style>.die{display:inline-block;width:66px;height:66px;vertical-align:middle}.die text{font:700 32px "Atkinson Hyperlegible",sans-serif;text-anchor:middle;dominant-baseline:central;fill:#0b2a2a}.dset{display:grid;grid-template-columns:repeat(auto-fit,minmax(88px,1fr));gap:10px}.dset button{padding:12px 4px;text-align:center;line-height:1.25}.dset .die{display:block;margin:0 auto 6px}</style>
+<section id="dice"><h2 tabindex="-1">Not every die has six sides</h2><div class="two"><div>
+<p>You know the cube with six sides. Tabletop players also use dice with 4, 8, 10 or 20 sides.</p>
+<p>More sides means a wider range of luck. A four-sided die can only give you 1 to 4. A twenty-sided die can give you anything from 1 to 20.</p>
+<p>Different jobs use different dice. A small knife might use a small die, and a big sword a bigger one.</p>
+<p>The game generates a random number in the same range, so the odds are nearly identical.</p>
+<p class="core"><b>This is the core idea.</b> What matters is the range. Qud also rolls several dice at once and adds fixed numbers to them, which step 9 covers.</p>
+</div><div class="play"><h3>Try it: tap a die to roll it</h3><div class="dset" id="dset"></div><p class="out" id="dseto" aria-live="polite"></p></div></div></section>
+
+<style>
+.faces{display:grid;grid-template-columns:repeat(10,1fr);gap:4px;margin:16px 0 0}.faces i{font:700 16px/38px "Atkinson Hyperlegible";text-align:center;border-radius:4px;background:var(--off);color:var(--soft)}.faces i.h{background:#33704f;color:#fff}.faces i.r{background:var(--gold);color:#241b05;outline:3px solid var(--ink)}
+.cap{display:flex;gap:6px 18px;flex-wrap:wrap;font-size:15.5px;color:var(--soft);margin-top:10px}.cap span::before{content:"";display:inline-block;width:14px;height:14px;border-radius:3px;margin-right:7px;vertical-align:-2px;background:var(--c)}
+.pick{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin-bottom:14px}.pick button{padding:10px 8px;line-height:1.3}.pick small{display:block;font-weight:400;font-size:15px}
+</style>
+<section id="hit"><h2 tabindex="-1">Question one: did you hit it?</h2><div class="two"><div>
+<p>You swing at a creature. It might duck, or you might fumble. So the computer rolls a twenty-sided die for you.</p>
+<p>Every creature has a number for how hard it is to hit. Slow, clumsy things have a low number. Quick, slippery things have a high one.</p>
+<p><b>Roll higher than its number and you hit.</b> Otherwise you miss, and nothing else happens.</p>
+<p>A 20 always hits, whatever you’re fighting.</p>
+<div class="word"><p>Term: <b>dodge</b><br>How hard something is to hit. You have one too, and a high one helps attacks miss you.</p>
+<p>Term: <b>critical hit</b><br>A roll of 20. Besides always hitting, it helps you get through armor.</p>
+<p>Terms: <b>prone, asleep, stunned, dazed</b><br>Temporary conditions. Prone means knocked down. All four make a creature easier to hit, and the first three also cost it turns.</p></div>
+<p class="core"><b>This is the core idea.</b> In play, your own bonuses are added to the roll, and conditions like those lower a target’s dodge.</p>
+</div><div class="play"><h3>Try it: pick a target and swing</h3><div class="pick" id="hitp"></div><button class="go" id="hitb">Swing</button><div class="faces" id="hitf"></div><div class="cap"><span style="--c:#33704f">these numbers hit</span><span style="--c:var(--gold)">what you rolled</span></div><p class="out" id="hito" aria-live="polite"></p></div></div></section>
+
+<style>.tries{display:flex;gap:12px;flex-wrap:wrap;margin-top:14px}.try{text-align:center;font-size:15px;line-height:1.3;width:76px}.try .die{display:block;margin:0 auto 4px}.rnd{margin-top:14px}</style>
+<section id="armor"><h2 tabindex="-1">Question two: did you get through its armor?</h2><div class="two"><div>
+<p>Hitting something is not the same as hurting it. A blow can land squarely and still glance off a breastplate.</p>
+<p>So after a hit, the computer makes <b>three tries</b> to get through, rolling a ten-sided die each time. Thicker armor means you need higher rolls. With average Strength, each try needs the armor number plus 3.</p>
+<p><b>No try works:</b> your weapon bounces off.</p><p><b>One or two work:</b> you get through once.</p><p><b>All three work:</b> you get through, and you earn three more tries that are a bit harder. A great blow can get through two or three times.</p>
+<div class="word"><p>Term: <b>armor</b><br>How tough something is to get through. Dodge makes attacks miss. Armor stops hits from getting through.</p>
+<p>Term: <b>penetration</b><br>Getting through armor. Each set of three tries is one round of it.</p>
+<p>Term: <b>block</b><br>What a shield sometimes does to a hit. It adds the shield’s armor for that hit only.</p></div>
+<p class="core"><b>This is the core idea.</b> In play, Strength and better weapons make each try easier, and a skilled axe fighter can crack armor, which lowers it for later hits.</p>
+</div><div class="play"><h3>Try it: hit things with a sword</h3><div class="pick" id="armp"></div><button class="go" id="armb">Hit it</button><div id="armt"></div><p class="out" id="armo" aria-live="polite"></p></div></div></section>
+
+<style>.life{height:26px;background:#4a2015;border-radius:5px;overflow:hidden}.life i{display:block;height:100%;background:var(--leaf);transition:width .3s}</style>
+<section id="hurt"><h2 tabindex="-1">Question three: how much damage did it do?</h2><div class="two"><div>
+<p>You hit, and you got through. Now the weapon rolls its own die to see how much damage it does.</p>
+<p>A steel sword rolls a six-sided die, so 1 is a scratch and 6 is a nasty cut.</p>
+<p>Remember that a great blow can get through more than once. <b>You roll the damage once for every time you got through</b>, and add it all up.</p>
+<div class="word">Term: <b>health</b><br>How much damage something can take, also written HP for “hit points”. At zero, it dies. The same goes for you.</div>
+<p class="core"><b>This is the core idea.</b> Some weapons roll more dice or add a fixed amount. Some are enhanced too: a sharp edge gets through armor more easily, an electrified blade adds a shock, and a vibro blade adapts to whatever armor it meets.</p>
+</div><div class="play"><h3>Try it: how many times did you get through?</h3><div class="pick" id="hurp"></div><button class="go" id="hurb">Roll damage</button><div class="tries" id="hurtd"></div><div style="margin-top:16px"><b id="hurn"></b><div class="life"><i id="hurl"></i></div></div><p class="out" id="huro" aria-live="polite"></p></div></div></section>
+
+<style>
+.arena{position:relative;border-radius:8px;overflow:hidden;background:#eda055;height:230px;margin-bottom:16px}.arena>svg{position:absolute;inset:0;width:100%;height:100%}.fig{position:absolute;bottom:10px;width:45%}.fig.l{left:12px}.fig.rr{right:12px;text-align:right}.fig>svg{width:92px;height:auto;display:block}.rr>svg{margin-left:auto}.fig.hurt>svg{animation:sh .3s}@keyframes sh{30%{transform:translateX(-7px)}70%{transform:translateX(7px)}}
+.tag{background:var(--deep);padding:7px 11px 9px;border-radius:6px;font-size:16px;line-height:1.35}.tag .life{height:10px;margin-top:4px}
+.q{display:grid;gap:8px;margin:0;padding:0;list-style:none}.q li{padding:10px 14px;border-radius:6px;background:var(--off);color:var(--soft)}.q li.now{background:var(--panel);color:var(--ink);box-shadow:inset 0 0 0 2px var(--gold)}.q li.ok{background:#2a6146;color:#fff}.q li.no{background:#6b2f1e;color:#fff}
+</style>
+<section id="fight"><h2 tabindex="-1">Put it together: your first fight</h2><p>That’s the core of every melee attack: the same three questions, in the same order. Now walk through a real one, against a snapjaw: a scrawny hyena-person you’ll meet early on. To keep it simple, neither fighter has any bonuses. Those come next.</p>
+<div class="two"><div><div class="arena" id="far"></div><button class="go" id="fb" style="width:100%"></button></div>
+<div class="play"><ol class="q" id="fq"></ol><div id="ft"></div><p class="out" id="fo" aria-live="polite"></p></div></div></section>
+
+<style>.att{display:grid;grid-template-columns:6.2em 1fr 2.2em;gap:12px;align-items:center}.att output{font-weight:700;font-size:21px;text-align:right}.eff{margin:0 0 14px;color:var(--soft);font-size:16.5px}.eff b{color:var(--gold)}</style>
+<section id="you"><h2 tabindex="-1">You can load the dice in your favor</h2><div class="two"><div>
+<p>Luck decides each roll, but <b>who you are changes the odds</b>. When you make a character, you choose how strong, quick and tough they are. Each is a score, called an <b>attribute</b>.</p>
+<p>Think of 16 as the middle. Every 2 points above it gives you a small bonus, and every 2 points below subtracts one.</p>
+<p><b>Strength</b> helps you get through armor, up to a limit set by your weapon.</p><p><b>Agility</b> helps you hit, and helps you dodge.</p><p><b>Toughness</b> gives you more health.</p>
+<p>There are three more: Willpower, Intelligence and Ego. They’re mostly about mental powers, learning skills and dealing with people, so you can leave them for later.</p>
+<div class="word"><p>Term: <b>level</b> (LV)<br>How experienced a character is. Each new level adds health.</p>
+<p>Term: <b>stance</b><br>A way of fighting that you learn as a skill. An aggressive stance gets through armor better but hits less often. A defensive one dodges better.</p>
+<p>Term: <b>mutation</b><br>An unusual power, such as growing a shell. <b>Sunder Mind</b> is one that attacks the target’s mind, so ordinary armor doesn’t help.</p>
+<p>Term: <b>mental armor</b> (MA)<br>Armor for the mind. Willpower raises it.</p></div>
+<p class="core"><b>This is the core idea.</b> Attributes are one source of bonuses. In play, skills, gear and mutations add their own.</p>
+</div><div class="play"><h3>Try it: change yourself, watch the odds</h3>
+<div class="att"><label for="ystr">Strength</label><input type="range" id="ystr" min="10" max="24" step="2" value="16"><output id="oystr"></output></div><p class="eff" id="estr"></p>
+<div class="att"><label for="yagi">Agility</label><input type="range" id="yagi" min="10" max="24" step="2" value="16"><output id="oyagi"></output></div><p class="eff" id="eagi"></p>
+<div class="att"><label for="ytou">Toughness</label><input type="range" id="ytou" min="10" max="24" step="2" value="16"><output id="oytou"></output></div><p class="eff" id="etou"></p><p class="s">Measured against a giant beetle, using a steel sword.</p></div></div></section>
+
+<style>.nota{font:700 clamp(64px,13vw,110px)/1 "Atkinson Hyperlegible",sans-serif;display:flex;flex-wrap:wrap;margin:14px 0 14px}.nota .a{color:var(--sky)}.nota .b{color:var(--rust)}.nota .c{color:var(--gold)}.mean{display:grid;grid-template-columns:2.2em 1fr;gap:6px 12px;align-items:baseline}.mean b{font-size:22px}</style>
+<section id="shorthand"><h2 tabindex="-1">How the game writes “roll a die”</h2><div class="two"><div>
+<p>Writing “roll one six-sided die” everywhere takes too much room. So players shortened it to <b>1d6</b>. You say it “one dee six”.</p>
+<p>The “d” just stands for dice. The number in front says how many to roll. The number after says how many sides they have.</p>
+<p>So the twenty-sided die you swing with is <b>1d20</b>, and a steel sword’s damage is <b>1d6</b>. You’ve used both already.</p>
+<p>Sometimes there’s a <b>plus or minus</b> on the end, like <b>1d3+1</b>. Roll first, then add or subtract that number. It isn’t another die, and it never changes.</p>
+<p>Why bother? The die is the lucky part, and the plus is the part you can count on. A steel battle axe does 1d3+1, so even its worst roll does 2 damage. A minus does the opposite: it drags every roll down, and a bad one can end up below zero.</p>
+<p>Your character works the same way. Being strong or quick is really a plus added to your rolls, and being weak or clumsy is a minus.</p>
+<p class="core"><b>This is the core idea.</b> A real roll can have several of these bonuses at once, all added into one number.</p>
+</div><div class="play"><h3>Try it: read each one</h3><div class="row" id="np"></div><div class="nota" id="nn"></div><div class="mean" id="nm"></div><div class="row" style="margin-top:16px"><button class="go" id="nb">Roll it</button></div><p class="out" id="no" aria-live="polite"></p></div></div></section>
+
+<style>
+.dec{display:grid;gap:10px}.dec div{display:grid;grid-template-columns:56px 1fr;gap:14px;align-items:center;background:var(--deep);border-radius:8px;padding:12px 16px}.dec i{font:700 44px/1 system-ui,sans-serif;text-align:center}.dec b{font-size:20px}
+.lab{font-size:clamp(21px,4vw,27px);font-weight:700;margin:6px 0 14px}.lab span{white-space:nowrap}.c1{color:var(--rust)}.c2{color:#9db8ff}.c3{color:var(--gold)}.c4{color:var(--sky)}
+</style>
+<section id="symbols"><h2 tabindex="-1">Now the symbols make sense</h2><p>Qud puts little symbols beside everything. Each one is something you’ve already learned.</p><div class="two"><div class="dec">
+<div><i class="c1">♥</i><span><b>Heart</b><br>On a creature: its health.<br>On a weapon: the die it rolls for damage.</span></div>
+<div><i class="c2">♦</i><span><b>Diamond</b><br>Armor. The game also writes this as AV, for “armor value”.</span></div>
+<div><i class="c3">○</i><span><b>Circle</b><br>Dodge. Also written DV, for “dodge value”.</span></div>
+<div><i class="c4">→</i><span><b>Arrow</b><br>How well a weapon gets through armor. Also written PV, for “penetration value”.</span></div></div>
+<div class="play"><h3>Try it: read the label</h3><div class="lab" id="ql"></div><p id="qq" style="font-size:20px"></p><div class="row" id="qa"></div><p class="out" id="qo" aria-live="polite"></p>
+<p class="s" style="margin-top:14px"><b>The one trick to remember:</b> compare your arrow with its diamond. Equal means you’ll usually get through once. Much higher, and you’ll hurt it badly. Lower, and you’ll often bounce off.</p>
+<p class="core"><b>This is the core idea.</b> It’s a quick estimate. The advanced lab at the end shows the exact odds.</p></div></div></section>
+
+<style>.gear{display:grid;gap:12px;margin-top:10px}.gear label{display:block}#log{list-style:none;margin:14px 0 0;padding:0;max-height:180px;overflow:auto;font-size:16px;color:var(--soft)}#log li{padding:6px 0;border-top:1px solid var(--line)}</style>
+<section id="arena"><h2 tabindex="-1">Practice arena</h2><p>Everything together now. Fight, change your gear, and see what helps. Dying here costs nothing.</p>
+<p class="core"><b>These are the core rules only.</b> Skills, mutations, shields, crowds and ranged weapons are left out.</p>
+<div class="two"><div><div class="arena" id="aar"></div><div class="row"><button class="go" id="ab">Attack</button><button id="aa">Fight to the end</button><button id="an">Start over</button></div><p class="out" id="ao" aria-live="polite"></p><ol class="q" id="aq"></ol><ol id="log" aria-label="What happened so far"></ol></div>
+<div class="play"><h3>Your setup</h3><div class="gear"><label>Fight a<select id="enemy"></select></label><label>Weapon<select id="weapon"></select></label><label>Clothing or armor<select id="armorsel"></select></label></div>
+<div style="margin-top:10px"><div class="att"><label for="str">Strength</label><input type="range" id="str" min="10" max="28"><output id="ostr"></output></div><div class="att"><label for="agi">Agility</label><input type="range" id="agi" min="10" max="28"><output id="oagi"></output></div><div class="att"><label for="tou">Toughness</label><input type="range" id="tou" min="10" max="28"><output id="otou"></output></div></div>
+<button id="k" style="margin-top:12px">Fight 1,000 times and count wins</button><p class="out" id="ko" aria-live="polite"></p></div></div></section>
+
+<style>.tips{margin:0;padding-left:1.3em}.tips li{margin-bottom:12px}details{background:var(--deep);border-radius:8px;padding:0 18px;margin-bottom:10px}summary{font-weight:700;font-size:19px;padding:14px 0;cursor:pointer;min-height:48px}details>*:last-child{margin-bottom:18px}
+.wb{display:grid;grid-template-columns:1fr 3em;gap:2px 12px;align-items:center;margin:10px 0}.wb span{grid-column:1/-1}.wb .t{height:18px;background:var(--off);border-radius:3px}.wb .t i{display:block;height:100%;background:var(--sky);border-radius:3px}.wb b{text-align:right}</style>
+<section id="play"><h2 tabindex="-1">You’re ready to play</h2><div class="two"><div><h3>Six habits that keep you alive</h3><ol class="tips">
+<li><b>Look first.</b> Press the L key to look at a creature before you fight it.</li><li><b>Compare arrow to diamond.</b> If your arrow is 6 or more higher, a hit always gets through.</li><li><b>Get armor early.</b> Aim for 6 as soon as you can, and about 10 by the middle of the game.</li><li><b>Can’t reach about 12 dodge? Pick armor instead.</b> A little dodge doesn’t help much.</li><li><b>Don’t get surrounded.</b> Snapjaws fight better in a crowd.</li><li><b>Walk away.</b> If your weapon keeps bouncing off, leave.</li></ol>
+<p class="core"><b>These are rules of thumb,</b> built on the core rules. The last step, the advanced lab, puts back much of what the earlier steps left out: levels, stances, shields, conditions and a mental attack. It’s denser than the rest, but you’ve now met the ideas behind it.</p></div>
+<div><h3>When you want more detail</h3>
+<details><summary>What does an arrow like →5/7 mean?</summary><p>5 is what you get with your Strength now. 7 is the most that weapon can use. Past that, more Strength barely helps, so find a better weapon. To see both numbers, turn on advanced options, then UI, then “display detailed weapon penetration and damage in weapon names”.</p></details>
+<details><summary>Which weapon hurts most?</summary><p class="s">Average damage of one hit on a giant beetle (♦4), using the Strength you set in the arena.</p><div id="wbars"></div></details>
+<details><summary>The exact armor rule</summary><p>Each try is a ten-sided die minus 2, and a top roll lets you roll again and add. Your Strength bonus is added, and the total must beat the armor. The arrow on screen shows 4 more than the number used in the roll, so that arrow equal to diamond means a fair chance. Every extra round of three tries is 2 harder.</p></details>
+<details><summary>Other rolls you’ll meet</summary><p><b>Saving throws:</b> to shake off illness, poison or bleeding, the game rolls 1d20, adds an attribute bonus, and has to beat a difficulty.</p><p><b>Mental armor (MA):</b> armor for your mind. Mental attacks roll against it.</p><p><b>Quickness (QN):</b> not a roll. 100 is normal, and 110 gives you about one extra turn in every ten.</p></details>
+<details><summary>Where these rules come from</summary><p>QudZoo’s <a href="https://www.qudzoo.com/advice/novice/ui">Parsing the UI</a> and <a href="https://www.qudzoo.com/advice/advanced">Advanced Mechanics</a>, and the official wiki on <a href="https://wiki.cavesofqud.com/wiki/Melee_Combat">melee combat</a>, <a href="https://wiki.cavesofqud.com/wiki/Attributes">attributes</a> and <a href="https://wiki.cavesofqud.com/wiki/Critical_hit">critical hits</a>.</p><label class="s">They disagree on a roll that exactly ties dodge<select id="tie"><option value="0">A tie misses (wiki)</option><option value="1">A tie hits (QudZoo)</option></select></label><p class="s" style="margin-top:12px">The switch changes the arena only. The arena leaves out skills, mutations, shields, crowds and ranged weapons, and you always strike first. A 20 also gives a small bonus to getting through. The snapjaw carries an iron sword here, and the beetle’s bite damage is a stand-in. The dodge scores on step 4 are the wiki’s, for the <a href="https://wiki.cavesofqud.com/wiki/Eyeless_crab">eyeless crab</a>, <a href="https://wiki.cavesofqud.com/wiki/Snapjaw_scavenger">snapjaw scavenger</a>, <a href="https://wiki.cavesofqud.com/wiki/Giant_beetle">giant beetle</a> and <a href="https://wiki.cavesofqud.com/wiki/Dawnglider">dawnglider</a>.</p></details>
+<p class="s">An unofficial fan guide. Caves of Qud belongs to Freehold Games.</p></div></div></section>
+<style>
+#lab{--v:#0f3b3a;--d:#092322;--l:#1d5f5c;--t:#b1c9c3;--w:#fff;--m:#83a8a1;--r:#ff7a3d;--y:#d9ca4e;--b:#8fb0ff;--c:#77bfcf;--g:#62c46c;--p:#e383df;padding:0;max-width:none;background:var(--d);color:var(--t);font:13px/1.5 "Source Code Pro",ui-monospace,Menlo,Consolas,monospace}
+body.adv header{padding:4px 12px;gap:10px}body.adv header select,body.adv header button{min-height:38px;padding:2px 10px;font-size:15px}body.adv .prog,body.adv footer,body:not(.adv) #lback{display:none}
+#lab h2{font-size:14px;line-height:1.4;margin:0;color:var(--w)}#lab h3{font:inherit;font-weight:700;color:var(--y);margin:0 0 3px}#lab p{margin:0;max-width:none}
+#lab button,#lab select,#lab input{font:inherit;color:var(--w);background:var(--v);border:1px solid var(--l);border-radius:0;min-height:0;padding:4px 8px}#lab button:hover{background:var(--l)}#lab button[aria-pressed=true]{background:var(--l);color:var(--y);border-color:var(--y)}#lab kbd{font:inherit;color:var(--y)}
+.con{display:grid;grid-template:auto auto auto minmax(0,1fr) auto/minmax(0,1fr);height:calc(100dvh - 47px);min-height:540px}
+.stt{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1px;background:var(--l)}.stt>div{background:var(--v);padding:5px 12px 6px}.stt .hp{position:relative;height:18px;background:#3b150a;margin:2px 0}.stt .hp i{display:block;height:100%;background:#23713a}.stt .hp span{position:absolute;inset:0 6px;line-height:18px;color:var(--w)}.nb{display:flex;flex-wrap:wrap;gap:0 10px}
+.sit{display:grid;grid-template-columns:auto minmax(0,1fr);gap:2px 10px;align-items:center;padding:6px 12px;border-bottom:1px solid var(--l)}.sit span{color:var(--m)}
+.ptab{display:grid;grid-template-columns:repeat(3,1fr)}.ptab button{padding:8px 4px!important;border-width:0 0 1px!important}
+.abar{grid-row:5}.panes{grid-row:4;display:grid;min-height:0;background:var(--l);gap:1px}.pane{background:var(--d);padding:8px 12px;overflow:auto;min-height:0;display:none}.panes[data-p="0"] #pm,.panes[data-p="1"] #pl,.panes[data-p="2"] #pg{display:block}
+@media(min-width:720px){.panes{grid-template-columns:1fr 1fr}.pane#pl,.panes[data-p="1"] #pm{display:block}}
+@media(min-width:1080px){.panes{grid-template-columns:minmax(0,1.02fr) minmax(0,1.15fr) minmax(0,.95fr)}.panes .pane{display:block!important}.ptab{display:none}#pm{order:1}#pl{order:2}#pg{order:0}}
+.eq{display:grid;grid-template-columns:3.8em minmax(0,1fr) auto;gap:0 8px;padding:3px 0;border-bottom:1px solid #143f3d}.eq>b{color:var(--c);font-weight:700}.eq u{text-decoration:none;color:var(--m)}.eq span span{display:inline-block;margin-right:8px}.eq em{font-style:normal;font-weight:700;color:var(--w);text-align:right}
+.sumr{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:6px 0}.sumr b{display:block;font-size:20px;line-height:1.2;color:var(--w)}
+#lab table{border-collapse:collapse;width:100%;font-size:13px}#lab th,#lab td{text-align:right;padding:1px 4px;font-weight:400}#lab th{color:var(--m)}#lab th:first-child,#lab td:first-child{text-align:left;padding-left:0}#lab td{color:var(--w)}.blk{margin-top:9px}
+.dist{display:flex;height:16px;margin:3px 0}.dist i{height:100%}.nbk{display:flex;flex-wrap:wrap;gap:0 14px}
+.up{display:grid;grid-template-columns:11em minmax(0,1fr) 3em 3.6em;gap:0 8px;align-items:center}.up .t{height:8px;background:var(--v)}.up .t i{display:block;height:100%;background:var(--g)}.up b{text-align:right;color:var(--w)}.up s{text-decoration:none;text-align:right}
+#pl{display:none;flex-direction:column}.panes[data-p="1"] #pl{display:flex}@media(min-width:720px){.panes #pl{display:flex!important}}
+#llog{list-style:none;margin:0;padding:0;overflow:auto;flex:1;min-height:0}#llog li{padding:2px 0}#llog .me{color:var(--w)}#llog .foe{color:var(--r)}#llog .sys{color:var(--y)}#llog small{display:block;font-size:13px;color:var(--m);padding-left:1.4em}.lk{display:flex;flex-wrap:wrap;gap:0 12px;color:var(--m);border-bottom:1px solid var(--l);padding-bottom:5px;margin-bottom:5px}
+.g{display:grid;grid-template-columns:5.6em repeat(2,minmax(0,1fr));gap:3px 8px;align-items:center}.g>b{color:var(--w)}.g select{width:100%;padding:3px 2px!important}.stp{display:grid;grid-template-columns:28px minmax(0,1fr) 28px 2.4em;align-items:center}.stp button{padding:3px 0!important}.stp input{width:100%;text-align:center;padding:3px 0!important;border-width:1px 0!important;appearance:textfield;-moz-appearance:textfield}.stp input::-webkit-inner-spin-button{display:none}.stp span{text-align:right;color:var(--y)}
+@media(pointer:coarse){.g select,.stp input,.sit select{font-size:16px!important;height:31px}.stp button{height:31px}}
+@media(min-width:720px){.y{display:none}}.abar{display:flex;gap:1px;background:var(--l);border-top:1px solid var(--l)}.abar button{flex:1 1 auto;border:0!important;padding:9px 10px!important;white-space:nowrap}
+@media(max-width:719px){.abar kbd,.abar .x,#lwhy,#lrol kbd{display:none}.abar button{padding:11px 4px!important}.pane{padding:7px 10px}.eq{padding:2px 0}.blk{margin-top:7px}}
+.notes{padding:14px 12px 40px;max-width:1080px;margin:auto}.notes details{background:var(--v);border-radius:0;padding:0 12px}.notes summary{font-size:14px;padding:9px 0;min-height:0;color:var(--w)}.notes p{margin:0 0 10px!important}.notes a{color:var(--c)}
+</style>
+<section id="lab"><div class="con">
+<div class="stt" id="lst"></div>
+<div class="sit"><h2 tabindex="-1">Advanced lab</h2><select id="lpre" aria-label="Situation"></select><span id="lwhy" style="grid-column:1/-1"></span></div>
+<div class="ptab" id="ltabs"><button data-t="0">Math</button><button data-t="1">Message log</button><button data-t="2">Gear</button></div>
+<div class="panes" id="lpn" data-p="0">
+<div class="pane" id="pm"></div>
+<div class="pane" id="pl"><div class="lk"><span><b style="color:var(--w)">(x2)</b> times through armor</span><span><b style="color:var(--w)">[15]</b> hit roll total</span><button id="lrol" style="padding:0 6px!important"><kbd>[r]</kbd> rolls</button></div><ol id="llog" aria-live="polite" aria-label="Message log"></ol></div>
+<div class="pane" id="pg"><div class="g" id="lg"></div></div></div>
+<div class="abar"><button id="lb"><kbd>[1]</kbd> attack</button><button id="lm"><kbd>[2]</kbd> sunder<span class="x"> mind</span></button><button id="la"><kbd>[3]</kbd> auto<span class="x">-fight</span></button><button id="ln"><kbd>[4]</kbd> new<span class="x"> duel</span></button><button id="lk"><kbd>[5]</kbd> <span class="x">1,000 </span>duels<span class="y"> ×1000</span></button></div></div>
+<div class="notes"><details><summary>Reading the message log</summary><p>The lines follow the wording of the game’s own log. “You hit (x2) for 7 damage with your steel long sword! [15]” means your hit roll came to 15 after bonuses, you got through armor twice, and the two damage rolls added up to 7. “You miss! [9 vs 10]” means your 9 didn’t beat a dodge of 10. The dim lines underneath are extra: they show the dice the game keeps to itself. Turn them off with r to see it as you would in play.</p></details>
+<details><summary>Reading the math</summary><p>PV is penetration (the arrow), AV is armor (the diamond), DV is dodge (the circle), MA is mental armor. Your label shows PV 4 higher than the number actually rolled with. In the round table, “each die” is the chance one of the three tries works, “gets through” is the chance at least one does, and “reached” is how often you earn that round at all. PV falls by 2 per round, but a Strength far over the weapon’s cap absorbs that for free.</p></details>
+<details><summary>What’s exact, and what’s simplified</summary><p>Weapon, armor, stance, shield, axe, shell and status numbers come from the official wiki: <a href="https://wiki.cavesofqud.com/wiki/Skill">skills</a>, <a href="https://wiki.cavesofqud.com/wiki/Effect">status effects</a>, <a href="https://wiki.cavesofqud.com/wiki/Blocking">blocking</a>, <a href="https://wiki.cavesofqud.com/wiki/AV">armor</a>, <a href="https://wiki.cavesofqud.com/wiki/Carapace">carapace</a>, <a href="https://wiki.cavesofqud.com/wiki/Cleave">cleave</a> and <a href="https://wiki.cavesofqud.com/wiki/Sunder_Mind">Sunder Mind</a>. Penetration steps, vibro blades and quickness follow QudZoo’s <a href="https://www.qudzoo.com/advice/advanced">Advanced Mechanics</a>. Sunder Mind’s damage dice come from <a href="https://freeholdgames.itch.io/cavesofqud/devlog/176302/feature-friday-september-5th-2020">2020 patch notes</a> and may have changed.</p><p>Simplified: health uses the average gain per level, stuns last two turns, dazes three, and Sunder Mind works once per duel. Only you can use it. Healing, resistances, second weapons, ranged weapons and other mutations are left out. Your rival is invented. The log lines for Sunder Mind, stances and conditions are my wording. Intelligence is missing because it doesn’t touch these rolls.</p></details></div>
+</section>
+</main>
+<footer><button id="back">Back</button><button class="go" id="next">Next</button></footer>
+
+<script>
+{
+const $=i=>document.getElementById(i),R=n=>1+Math.floor(Math.random()*n),mod=v=>Math.floor((v-16)/2),sum=a=>a.reduce((p,q)=>p+q,0),nn=n=>n<0?'−'+-n:''+n,times=n=>n==1?'once':n==2?'twice':n+' times';
+// rules
+const W=[['bronze long sword',3,0,1,1],['iron long sword',4,0,2,1],['steel long sword',6,0,3,1],['carbide long sword',8,0,4,1],['steel battle axe',3,1,3,0],['steel dagger',4,0,3,0]].map(([n,s,b,cap,lb])=>({n,s,b,cap,lb}));
+const A=[['no armor',0,0],['vine-weave tunic',1,2],['leather armor',2,0],['flexivest',2,3],['studded leather armor',3,-2],['chain mail',3,-1],['puma chitin vest',3,0]];
+const F=[{n:'snapjaw',hp:3,av:0,dv:6,m:0,h:0,w:W[1],art:'jaw'},{n:'giant beetle',hp:15,av:4,dv:10,m:2,h:2,w:{n:'bite',s:4,b:0,cap:99,lb:0},art:'bug'}];
+const dstr=w=>`1d${w.s}${w.b?'+'+w.b:''}`;
+let S={str:18,agi:18,tou:18,weapon:2,armor:2,enemy:0,tie:0};
+try{const o=JSON.parse(localStorage.getItem('qud-build')||'{}');for(const k in S)if(k in o)S[k]=+o[k]}catch(e){}
+const keep=()=>{try{localStorage.setItem('qud-build',JSON.stringify(S))}catch(e){}};
+const boom=()=>{const r=[];let v;do{v=R(10)-2;r.push(v)}while(v==8);return r};
+// rounds of three tries: m = Strength bonus, cap = most the weapon can use, av = armor
+function through(m,cap,av){const rounds=[];let n=0;for(let i=0;i<40;i++){const eff=Math.min(cap,m),t=[0,1,2].map(()=>{const x=boom();return{f:x[0]+2,y:sum(x)+eff>av}}),c=t.filter(q=>q.y).length;rounds.push({need:av-eff+3,t});if(c)n++;if(c<3)break;m-=2}return{rounds,n}}
+const needHit=(a,d)=>Math.max(1,Math.min(20,d.dv+(+S.tie?0:1)-a.h));
+function swing(a,d,need=needHit(a,d)){const r=R(20),crit=r==20,o={a,d,r,crit,need,n:0,sum:0,dm:[],rounds:[]};o.ok=crit||r>=need;if(!o.ok)return o;const b=crit?(a.w.lb?2:1):0,t=through(a.m+b,a.w.cap+b,d.av);o.rounds=t.rounds;o.n=t.n;if(!o.n&&crit&&a.me)o.n=o.free=1;for(let i=0;i<o.n;i++)o.dm.push(R(a.w.s)+a.w.b);o.sum=sum(o.dm);return o}
+const pr=n=>n<=-1?1:n<8?(8-n)/10+.1:.1*pr(n-8);
+function odds(m,cap,av){let reach=1,first,mean=0;for(let i=0;i<40&&reach>1e-6;i++){const p=pr(av-Math.min(m,cap)+1),q=reach*(1-(1-p)**3);if(!i)first=q;mean+=q;reach*=p**3;m-=2}return{first,mean}}
+// pictures
+const ART={me:['....gggg....','...gggggg...','...gkkkkg...','...gkwkwg..s','....kkkk...s','...rrrrrr..s','..rrrrrrrr.s','..rrrggrrrks','..rrrrrrrr.s','...rrrrrr..s','...rrrrrr..s','...rr..rr..s','...kk..kk..s'],
+jaw:['.b........b.','.bb......bb.','.bbbbbbbbbb.','.bbybbbbybb.','..bbbbbbbb..','..bddddddb..','...wdwdwd...','s..bbbbbb...','sbbbcccbbbb.','sb.bbbbbb.b.','...bbbbbb...','...bb..bb...','..bbb..bbb..'],
+bug:['m..........m','.m........m.','..m.dddd.m..','...dydydd...','..dtttttt...','.dttttTttt..','dtttttTtttt.','dttttTTtttt.','dtttttTtttt.','.dttttTttt..','.d.d.dd.d.d.','d..d.dd.d..d','d.d......d.d']};
+const C={g:'#ecc65b',k:'#7a4a2c',w:'#fff6dc',r:'#c8472a',s:'#d8e2dc',b:'#c69c62',y:'#f7dd5b',d:'#0a2425',c:'#8a3a22',t:'#4fae9c',T:'#24685f',m:'#0a2425'};
+const art=k=>`<svg viewBox="0 0 12 13" shape-rendering="crispEdges" aria-hidden="true">${ART[k].flatMap((r,y)=>[...r].map((c,x)=>c=='.'?'':`<rect x="${x}" y="${y}" width="1.03" height="1.03" fill="${C[c]}"/>`)).join('')}</svg>`;
+const SH={4:'50,6 96,90 4,90',6:'10,10 90,10 90,90 10,90',8:'50,3 95,50 50,97 5,50',10:'50,3 95,42 82,78 50,97 18,78 5,42',20:'50,3 93,27 93,73 50,97 7,73 7,27'};
+const die=(s,v,c='#f3ecd7')=>`<svg class="die" viewBox="0 0 100 100" aria-hidden="true"><polygon points="${SH[s]||SH[6]}" fill="${c}"/><text x="50" y="${s==4?66:52}">${v}</text></svg>`;
+const land='<svg viewBox="0 0 400 230" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><rect width="400" height="230" fill="#eda055"/><circle cx="205" cy="82" r="38" fill="#fbe7ad"/><path d="M0 120h40v-26h34v30h70v-14h90v-8h50v-42h16v30h50v28h50v112H0z" fill="#c4683c"/><path d="M0 160q100-20 210-4t190-6v80H0z" fill="#1c5450"/></svg>';
+const triesHTML=rs=>rs.slice(0,4).map((r,i)=>`<div class="rnd"><span class="s">${i?'All three worked, so three more. ':''}${r.need<=1?'Any roll works':r.need>10?'Need a 10 and a lucky extra roll':`Need ${r.need} or more`}</span><div class="tries" style="margin-top:6px">${r.t.map(q=>`<div class="try">${die(10,q.f,q.y?'#7ccb6b':'#7d938d')}${q.y?'works':'no'}</div>`).join('')}</div></div>`).join('')+(rs.length>4?'<p class="s">…and more</p>':'');
+
+// step 1: map
+let me={x:0,y:2},it={x:7,y:1};
+const adj=()=>Math.abs(me.x-it.x)+Math.abs(me.y-it.y)==1;
+function map(){$('map').innerHTML=Array.from({length:40},(_,i)=>{const x=i%8,y=i/8|0;return`<div>${me.x==x&&me.y==y?art('me'):it.x==x&&it.y==y?art('jaw'):''}</div>`}).join('')}
+document.querySelector('.pad').onclick=e=>{const b=e.target.closest('button');if(!b)return;const[dx,dy]=b.dataset.m.split(',').map(Number),x=me.x+dx,y=me.y+dy;
+ if(x==it.x&&y==it.y){$('mapo').textContent='You attack it! In Qud, walking into an enemy is how you swing. But did you hit? That’s where dice come in.';return}
+ if(x<0||y<0||x>7||y>4)return;me={x,y};if(!adj()){const ex=me.x-it.x,ey=me.y-it.y;if(Math.abs(ex)>=Math.abs(ey))it.x+=Math.sign(ex);else it.y+=Math.sign(ey)}map();
+ $('mapo').textContent=adj()?'It’s right next to you. Walk into it to attack.':'You took one step, so it took one step.'};
+// step 2: jump
+$('jumpb').onclick=()=>{const v=R(6);$('jumpd').innerHTML=die(6,v,v>3?'#7ccb6b':'#ee7444');$('jumpo').textContent=v>3?`You rolled ${v}. You made it across!`:`You rolled ${v}. Down you go. Try again?`};
+// step 3: dice
+const DS=[4,6,8,10,20];$('dset').innerHTML=DS.map(s=>`<button data-s="${s}">${die(s,s,'#ecc65b')}${s} sides</button>`).join('');
+$('dset').onclick=e=>{const b=e.target.closest('button');if(!b)return;const s=+b.dataset.s,v=R(s);b.querySelector('text').textContent=v;$('dseto').textContent=`${s}-sided die: you rolled ${v}. ${v==s?'The maximum.':v==1?'The minimum.':''}`};
+function picks(id,list,cb){let cur=1;const el=$(id),d=()=>{el.innerHTML=list.map((l,i)=>`<button data-i="${i}" aria-pressed="${i==cur}">${l[0]}<small>${l[1]}</small></button>`).join('')};el.onclick=e=>{const b=e.target.closest('button');if(b){cur=+b.dataset.i;d();el.children[cur].focus();cb()}};d();return()=>cur}
+// step 4: hit
+const HV=[2,6,10,14],hitc=picks('hitp',[['Eyeless crab','dodge 2'],['Snapjaw','dodge 6'],['Giant beetle','dodge 10'],['Dawnglider','dodge 14']],()=>hs());
+function hs(r){const d=HV[hitc()],n=d+1;$('hitf').innerHTML=Array.from({length:20},(_,i)=>`<i class="${i+1>=n?'h':''} ${i+1==r?'r':''}">${i+1}</i>`).join('');$('hito').textContent=r?(r==20?'You rolled 20. That always hits!':r>d?`You rolled ${r}, higher than ${d}. You hit!`:`You rolled ${r}. That isn’t higher than ${d}, so you miss.`):`You need ${n} or more. That’s about ${(21-n)*5} hits in every 100 swings.`}
+$('hitb').onclick=()=>hs(R(20));
+// step 5: armor
+const AV=[0,2,4,6],armc=picks('armp',[['Bare skin','armor 0'],['Leather','armor 2'],['Beetle shell','armor 4'],['Steel plates','armor 6']],()=>as());
+function as(t){if(!t){$('armt').innerHTML=`<p class="s" style="margin:14px 0 0">Each try needs ${AV[armc()]+3} or more on a ten-sided die.</p>`;$('armo').textContent='';return}$('armt').innerHTML=triesHTML(t.rounds);$('armo').textContent=t.n?`You got through ${times(t.n)}.`:'It bounced off. No damage.'}
+$('armb').onclick=()=>as(through(0,3,AV[armc()]));
+// step 6: damage
+let bh=15;const hurc=picks('hurp',[['Once','a normal hit'],['Twice','a great hit'],['Three times','a huge hit']],()=>{});
+const hl=()=>{$('hurn').textContent=`Giant beetle: ${Math.max(0,bh)} of 15 health left`;$('hurl').style.width=Math.max(0,bh)/15*100+'%'};
+$('hurb').onclick=()=>{if(bh<=0){bh=15;$('hurtd').innerHTML='';$('huro').textContent='A fresh beetle steps up.';$('hurb').textContent='Roll damage';hl();return}const v=Array.from({length:hurc()+1},()=>R(6)),t=sum(v);bh-=t;$('hurtd').innerHTML=v.map(x=>die(6,x,'#ee7444')).join('');$('huro').textContent=`${v.length>1?v.join(' + ')+' = ':''}${t} damage.${bh<=0?' The beetle is dead!':''}`;if(bh<=0)$('hurb').textContent='Bring another beetle';hl()};
+// fight pictures
+const tag=(c,h,sy)=>`<div class="tag"><b>${c.n}</b><br>${sy?`<span class="c1">♥</span>${h} <span class="c2">♦</span>${c.av} <span class="c3">○</span>${nn(c.dv)}`:`Health ${h} of ${c.hp}`}<div class="life"><i style="width:${h/c.hp*100}%"></i></div></div>`;
+const draw=(id,p,f,h,sy)=>{$(id).innerHTML=`${land}<div class="fig l">${art('me')}${tag(p,Math.max(0,h[0]),sy)}</div><div class="fig rr">${art(f.art)}${tag(f,Math.max(0,h[1]),sy)}</div>`};
+const shake=(id,l,r)=>{const f=$(id).querySelectorAll('.fig');if(l)f[0].classList.add('hurt');if(r)f[1].classList.add('hurt')};
+const Q=['Did you hit?','Did you get through its armor?','How much damage did it do?'];
+const qs=(st,tx)=>Q.map((q,i)=>`<li class="${st[i]||''}">${tx[i]||q}</li>`).join('');
+// step 7: guided fight
+const P0={n:'You',hp:16,av:2,dv:6,m:0,h:0,w:W[2],me:1};let G;
+function fsay(b,o){$('fb').textContent=b;$('fo').textContent=o}
+function g0(){G={h:[16,3],s:0};draw('far',P0,F[0],G.h);$('fq').innerHTML=qs(['now'],[]);$('ft').innerHTML='';fsay('Swing at the snapjaw','Its dodge is 6, so you need 7 or more on the twenty-sided die.')}
+$('fb').onclick=()=>{const f=F[0],o=G.o;
+ if(G.s==0){const o=G.o=swing(P0,f,7);G.t=[`You rolled ${o.r}. ${o.ok?'Hit!':'Miss.'}`];$('ft').innerHTML=`<div style="margin-top:14px">${die(20,o.r,o.ok?'#7ccb6b':'#7d938d')}</div>`;$('fq').innerHTML=qs(o.ok?['ok','now']:['no'],G.t);if(o.ok){G.s=1;fsay('Try to get through its armor','You hit it. It wears no armor, so this should be easy.')}else{G.s=3;fsay('Its turn','A miss stops here. The other questions never get asked.')}}
+ else if(G.s==1){$('ft').innerHTML=triesHTML(o.rounds);G.t.push(o.n?`You got through ${times(o.n)}.`:'It bounced off.');$('fq').innerHTML=qs(o.n?['ok','ok','now']:['ok','no'],G.t);if(o.n){G.s=2;fsay('Roll damage',o.n>1?`You got through ${times(o.n)}, so you roll ${o.n} damage dice.`:'You got through once, so you roll one damage die.')}else{G.s=3;fsay('Its turn','Rotten luck.')}}
+ else if(G.s==2){G.h[1]-=o.sum;draw('far',P0,f,G.h);shake('far',0,1);$('ft').innerHTML=`<div class="tries">${o.dm.map(x=>die(6,x,'#ee7444')).join('')}</div>`;G.t.push(`${o.sum} damage.`);$('fq').innerHTML=qs(['ok','ok','ok'],G.t);if(G.h[1]<=0){G.s=4;fsay('Fight another','It only had 3 health, so it’s dead. You just won a Qud fight!')}else{G.s=3;fsay('Its turn','It’s hurt, but still standing.')}}
+ else if(G.s==3){const e=swing(f,P0,7);G.h[0]-=e.sum;draw('far',P0,f,G.h);shake('far',e.sum,0);$('ft').innerHTML='';$('fq').innerHTML=qs(['now'],[]);const v=e.sum?`The snapjaw rolled ${e.r}, hit you and did ${e.sum} damage.`:e.ok?`The snapjaw rolled ${e.r} and hit, but it bounced off your leather armor.`:`The snapjaw rolled ${e.r} and missed you.`;if(G.h[0]<=0){G.s=4;fsay('Try again',v+' You died. It happens to everyone.')}else{G.s=0;fsay('Swing again',v+' Its attacks ask the same three questions about you.')}}
+ else g0()};
+// step 8: attributes
+function yo(){const a=+$('ystr').value,b=+$('yagi').value,c=+$('ytou').value,w=W[2];$('oystr').textContent=a;$('oyagi').textContent=b;$('oytou').textContent=c;const n=x=>(21-Math.max(1,Math.min(20,x)))*5;
+ $('estr').innerHTML=`When you hit, you get through its shell <b>${Math.round(odds(mod(a),w.cap,4).first*100)}</b> times in 100.${mod(a)>w.cap?' This sword can’t use any more Strength.':''}`;
+ $('eagi').innerHTML=`You hit it <b>${n(11-mod(b))}</b> times in 100. It hits you <b>${n(5+mod(b))}</b> times in 100.`;$('etou').innerHTML=`You start with <b>${c}</b> health.`}
+for(const k of['ystr','yagi','ytou'])$(k).oninput=yo;
+// step 9: shorthand
+const N=[['1d6',1,6,0],['1d20',1,20,0],['2d6',2,6,0],['1d3+1',1,3,1],['1d10−2',1,10,-2]];let ni=0;
+function nd(){const[,a,b,c]=N[ni];$('np').innerHTML=N.map((x,i)=>`<button data-i="${i}" aria-pressed="${i==ni}">${x[0]}</button>`).join('');$('nn').innerHTML=`<span class="a">${a}</span><span>d</span><span class="b">${b}</span>${c?`<span class="c">${c>0?'+':'−'}${Math.abs(c)}</span>`:''}`;
+ $('nm').innerHTML=`<b style="color:var(--sky)">${a}</b><span>${a==1?'Roll one die':'Roll two dice and add them'}</span><b style="color:var(--rust)">${b}</b><span>${a==1?'It has':'Each has'} ${b} sides</span>${c?`<b style="color:var(--gold)">${c>0?'+':'−'}${Math.abs(c)}</b><span>${c>0?`Then add ${c}, every time`:`Then subtract ${-c}, every time`}. You get ${nn(a+c)} to ${b*a+c} instead of ${a} to ${a*b}.${c<0?' The game uses this one for each try at getting through armor.':''}</span>`:''}`;$('no').textContent=''}
+$('np').onclick=e=>{const b=e.target.closest('button');if(b){ni=+b.dataset.i;nd();$('np').children[ni].focus()}};
+$('nb').onclick=()=>{const[,a,b,c]=N[ni],v=Array.from({length:a},()=>R(b)),x=sum(v)+c;$('no').textContent=a>1||c?`${v.join(' + ')}${c?(c>0?' + ':' − ')+Math.abs(c):''} = ${nn(x)}`:`You rolled ${x}.`};
+// step 10: quiz
+const h=(c,s,t)=>`<span class="c${c}">${s}${t}</span>`,L1=`steel long sword ${h(4,'→','5')} ${h(1,'♥','1d6')}`,L2=`giant beetle ${h(1,'♥','15')} ${h(2,'♦','4')} ${h(3,'○','10')}`,L3=`leather armor ${h(2,'♦','2')} ${h(3,'○','0')}`;
+const QZ=[[L2,'What must your roll beat to hit it?',['4','15','10'],2,'The circle is dodge, so you roll against 10.',['4 is beside the diamond, which is armor. Dodge is the circle.','15 is beside the heart, which is health. Dodge is the circle.']],
+[L1,'What does this sword roll for damage?',['One five-sided die','One six-sided die','Six dice'],1,'The heart on a weapon is damage, and 1d6 is one six-sided die.',['The 5 is beside the arrow, which is about getting through armor. Damage is the heart.',,'In 1d6, the first number is how many dice. The 6 is how many sides.']],
+[L3,'What does wearing this give you?',['2 armor','2 health','2 damage'],0,'The diamond is armor.',[,'Health is a heart. This 2 is beside a diamond.','Damage is a heart, on a weapon. This 2 is beside a diamond.']],
+[L1+'<br>'+L2,'You hit the beetle with this sword. Do you get through?',['Hardly ever','Usually','Always'],1,'Your arrow is 5 and its diamond is 4. Slightly higher, so you usually do.',['Your arrow is 5 and its diamond is 4. You’d need a much lower arrow for that.',,'Your arrow is only 1 higher than its diamond. “Always” takes 6 or more.']]];let qi=0;
+function qz(){const q=QZ[qi];$('ql').innerHTML=q[0];$('qq').textContent=q[1];$('qa').innerHTML=q[2].map((a,i)=>`<button data-i="${i}">${a}</button>`).join('');$('qo').textContent=`Question ${qi+1} of ${QZ.length}`}
+$('qa').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.n){qi=(qi+1)%QZ.length;qz();$('qa').firstChild.focus();return}const q=QZ[qi];if(+b.dataset.i==q[3]){$('qo').textContent='Yes. '+q[4];$('qa').innerHTML=`<button class="go" data-n="1">${qi==QZ.length-1?'Start again':'Next question'}</button>`;$('qa').firstChild.focus()}else $('qo').textContent=q[5][b.dataset.i]};
+// step 11: arena
+const you=()=>{const a=A[S.armor];return{n:'You',hp:S.tou,av:a[1],dv:6+mod(S.agi)+a[2],m:mod(S.str),h:mod(S.agi),w:W[S.weapon],me:1}};let H=[0,0],log=[];
+const say=o=>`${o.a.me?'You':'The '+o.a.n} rolled ${o.r}, needing ${o.need}: ${!o.ok?'miss.':!o.n?'hit, but it bounced off.':`hit, through ${times(o.n)}, ${o.sum} damage.`}`;
+function reset(){const p=you(),f=F[S.enemy];H=[p.hp,f.hp];log=[];draw('aar',p,f,H,1);$('log').innerHTML='';$('aq').innerHTML='';$('ao').textContent=`You hit on a roll of ${needHit(p,f)} or more.`}
+function turn(){const p=you(),f=F[S.enemy],o=swing(p,f);H[1]-=o.sum;log.unshift(say(o));let e;if(H[1]>0){e=swing(f,p);H[0]-=e.sum;log.unshift(say(e))}return{o,e}}
+function paint({o,e}){const p=you(),f=F[S.enemy];draw('aar',p,f,H,1);shake('aar',e&&e.sum,o.sum);const T=[`You rolled ${o.r}, needing ${o.need}. ${o.ok?'Hit!':'Miss.'}`];if(o.ok)T.push(o.n?`Got through ${times(o.n)}${o.free?', thanks to rolling a 20':''}.`:'It bounced off.');if(o.n)T.push(`${o.dm.join(' + ')}${o.dm.length>1?' = '+o.sum:''} damage.`);$('aq').innerHTML=qs([o.ok?'ok':'no',o.ok?(o.n?'ok':'no'):'',o.n?'ok':''],T);$('log').innerHTML=log.slice(0,60).map(l=>`<li>${l}</li>`).join('');
+ $('ao').textContent=H[1]<=0?`You won with ${H[0]} health left!`:H[0]<=0?`The ${f.n} got you. Change something and try again.`:e.sum?`It hit back for ${e.sum}.`:e.ok?'It hit back, but bounced off you.':'It swung back and missed.'}
+const over=()=>H[0]<=0||H[1]<=0;
+$('ab').onclick=()=>{if(over())reset();paint(turn())};$('aa').onclick=()=>{if(over())reset();let t,n=0;do t=turn();while(!over()&&++n<400);paint(t)};$('an').onclick=reset;
+$('k').onclick=()=>{const p=you(),f=F[S.enemy];let w=0;for(let i=0;i<1000;i++){let a=p.hp,b=f.hp,n=0;while(a>0&&b>0&&n++<400){b-=swing(p,f).sum;if(b>0)a-=swing(f,p).sum}if(b<=0)w++}$('ko').textContent=`You won ${w} of 1,000 fights against the ${f.n}.`};
+$('enemy').innerHTML=F.map((f,i)=>`<option value="${i}">${f.n}, ${i?'dangerous':'easy'}</option>`).join('');
+$('weapon').innerHTML=W.map((w,i)=>`<option value="${i}">${w.n}, ♥${dstr(w)}</option>`).join('');
+$('armorsel').innerHTML=A.map((a,i)=>`<option value="${i}">${a[0]}, ♦${a[1]} ○${nn(a[2])}</option>`).join('');
+const IN=[['str','str'],['agi','agi'],['tou','tou'],['enemy','enemy'],['weapon','weapon'],['armor','armorsel'],['tie','tie']];
+function build(){for(const[k,i]of IN)$(i).value=S[k];for(const k of['str','agi','tou'])$('o'+k).textContent=S[k];$('ko').textContent='';reset();
+ const v=W.map(w=>odds(mod(S.str),w.cap,4).mean*((w.s+1)/2+w.b)),t=Math.max(...v);$('wbars').innerHTML=W.map((w,i)=>`<div class="wb"><span>${w.n}</span><div class="t"><i style="width:${v[i]/t*100}%"></i></div><b>${v[i].toFixed(1)}</b></div>`).join('')}
+for(const[k,i]of IN)$(i).addEventListener('input',e=>{S[k]=+e.target.value;build();keep()});
+// step 13: advanced lab. Everything below reads two fighter sheets, X[0] (you) and X[1] (rival).
+{
+const sg=n=>n<0?'−'+-n:'+'+n;
+// name, dice, sides, plus, Strength cap, type, two-handed, tier
+const LW=[['bronze long sword',1,3,0,1,'l',0,0],['iron long sword',1,4,0,2,'l',0,1],['steel long sword',1,6,0,3,'l',0,2],['carbide long sword',1,8,0,4,'l',0,3],['two-handed steel sword',1,10,0,3,'l',1,2],['two-handed folded carbide sword',2,6,0,5,'l',1,4],['flawless crysteel great sword',2,10,0,8,'l',1,7],['steel battle axe',1,3,1,3,'a',0,2],['steel dagger',1,4,0,3,'s',0,2]].map(([n,c,s,b,cap,k,th,t])=>({n,c,s,b,cap,k,th,t}));
+const LA=[...A,['nanoweave vest',4,2],['carbide plate armor',5,-5],['fullerite plate mail',6,-6],['crysteel shardmail',6,-3],['flawless crysteel shardmail',7,-3],['zetachrome lune',8,-2],['grown shell (carapace level 1)',3,-2],['grown shell (carapace level 10)',8,-2],['level 10 shell, tightened',16,-4]];
+const LS=[['no shield',0,0],['wooden buckler',1,-1],['iron buckler',2,-3],['carbide shield',4,-3],['crysteel aegis',6,-2]];
+const LB=[['untrained: blocks 25%',.25],['Block skill: 50%',.5],['Deft Blocking: 75%',.75]];
+const LM=[['plain'],['sharp: +1 to get through'],['electrified: shocks on every hit'],['vibro: adapts to any armor']];
+const LY=[['no special training','*',0,0,0],['aggressive stance: +1 through, −2 to hit','l',-2,1,0],['improved aggressive: +2 through, −3 to hit','l',-3,2,0],['dueling stance: +2 to hit','l',2,0,0],['defensive stance: +2 dodge','l',0,0,2],['axe skills: +2 to hit, can crack armor','a',2,0,0]];
+const LC=['ready','knocked down (prone)','asleep','stunned','dazed'];
+const base={lv:5,str:18,agi:18,tou:18,wil:16,ego:16,qn:100,w:2,mod:0,sty:0,arm:2,helm:0,sh:0,bl:1,c:0};
+const LP=[['Fair fight','Two identical fighters. Watch how far luck alone swings it.',{},{}],
+['The tin can','Your rival wears fullerite plate. You’ll hit constantly and hurt almost never.',{w:2},{arm:9,helm:1,agi:14}],
+['Crack the can','Same plate, but you brought an axe. Every hit may crack its armor by 1, even when it bounces.',{w:7,sty:5,str:24},{arm:9,helm:1,agi:14}],
+['Dodge against armor','You rely on dodge, your rival relies on armor. Flip the math to see it from both sides.',{agi:28,str:16,arm:7,sty:3,w:3},{str:24,agi:12,arm:9,sh:3,w:4}],
+['Strength to spare','Strength 32 with a big two-handed sword. The rounds barely get harder.',{lv:12,str:32,w:5,mod:1},{lv:12,arm:8,w:3}],
+['Sneak attack','Your rival is asleep: 12 less dodge, and you get 4 extra to get through.',{},{c:2,arm:9}],
+['Vibro blade','Vibro weapons match whatever armor they meet. Your Strength stops mattering.',{mod:3,str:12},{arm:12,lv:8}],
+['Turtle up','Your rival has pulled into its shell: 16 armor. Try Sunder Mind.',{ego:26},{arm:15,wil:12}]];
+let X,dir=0,tab=0,sm=5,rolls=1;
+const fresh=(a,b)=>[{...base,...a},{...base,...b}];
+X=fresh({},{});let pre=0;
+try{const o=JSON.parse(localStorage.getItem('qud-lab')||'null');if(o&&o.X){X=fresh(o.X[0],o.X[1]);sm=o.sm||5;pre=-1}}catch(e){}
+const store=()=>{try{localStorage.setItem('qud-lab',JSON.stringify({X,sm}))}catch(e){}};
+const LN=['You','Rival'];
+const wdie=w=>`${w.c}d${w.s}${w.b?'+'+w.b:''}`,wavg=w=>w.c*(w.s+1)/2+w.b;
+const styOf=x=>{const y=LY[x.sty];return y[1]=='*'||y[1]==LW[x.w].k?y:LY[0]};
+const hpOf=x=>Math.max(1,x.tou+Math.floor((x.lv-1)*(2.5+mod(x.tou))));
+const maOf=x=>4+mod(x.wil);
+const tot=r=>r.reduce((p,q)=>p+q[1],0),rows=r=>r.filter((q,i)=>q[1]||!i);
+// c = condition index, cr = cracked armor
+function defRows(x,c=x.c,cr=0){const a=LA[x.arm],agi=x.agi-(c==1?6:c==4?4:0);
+ const dv=c==3?[['stunned, set to 0',0]]:rows([['base',6],['agility'+(agi<x.agi?` (now ${agi})`:''),mod(agi)],[a[0],a[2]],['steel helmet',x.helm?-3:0],[LS[x.sh][0],LS[x.sh][2]],['defensive stance',styOf(x)[4]],['knocked down',c==1?-5:0],['asleep',c==2?-12:0]]);
+ const av=rows([[a[0],a[1]],['steel helmet',x.helm?2:0]]);if(cr)av.push(['cracked by an axe',-Math.min(cr,tot(av))]);return{dv,av}}
+function atkRows(x,d,c=x.c,dc=d.c,crit=0){const w=LW[x.w],y=styOf(x),agi=x.agi-(c==1?6:c==4?4:0);
+ const hit=rows([['agility'+(agi<x.agi?` (now ${agi})`:''),mod(agi)],[y[0].split(':')[0],y[2]]]);
+ const plus=[['two-handed weapon',w.th],['sharp edge',x.mod==1?1:0],[y[0].split(':')[0],y[3]],['target is asleep',dc==2?4:0],['critical hit',crit?(w.k=='l'?2:1):0]].filter(q=>q[1]);
+ return{hit,plus,w,m:mod(x.str),cap:w.cap,vib:x.mod==3}}
+const pen=(k,av)=>{const b=tot(k.plus);return k.vib?{act:av+b,max:av+b}:{act:k.m+b,max:k.cap+b}};
+const face=(k,dv)=>Math.max(1,Math.min(20,dv+(+S.tie?0:1)-tot(k.hit)));
+const zap=x=>x.mod==2?[LW[x.w].t,Math.floor(LW[x.w].t*1.5)]:[0,0];
+// average damage per swing
+function avgSwing(x,d,you){const D=defRows(d),k=atkRows(x,d),kc=atkRows(x,d,x.c,d.c,1),dv=tot(D.dv),av=Math.max(0,tot(D.av)),N=21-face(k,dv),w=wavg(k.w),bl=d.sh&&d.c!=2&&d.c!=3?LB[d.bl][1]:0,z=zap(x);
+ const m=(K,crit)=>[[1-bl,av],[bl,av+LS[d.sh][1]]].reduce((s,[p,a])=>{const q=pen(K,a),o=odds(q.act,q.max,a);return s+p*(o.mean+(crit&&you?1-o.first:0))},0);
+ return{hit:N*5,av,dv,need:21-N,dmg:(N-1)/20*m(k)*w+m(kc,1)*w/20+N/20*(z[0]+z[1])/2,per:m(k),k,D}}
+// one real swing
+function strike(x,d,sx,sd,you){const k0=atkRows(x,d,sx.c,sd.c),D=defRows(d,sd.c,sd.cr),r=R(20),crit=r==20,need=face(k0,tot(D.dv)),o={r,need,crit,tot:r+tot(k0.hit),dv:tot(D.dv),hb:tot(k0.hit),ok:crit||r>=need,sum:0,n:0,dm:[],rounds:[]};
+ if(!o.ok)return o;const k=atkRows(x,d,sx.c,sd.c,crit);let av=Math.max(0,tot(D.av));
+ if(d.sh&&!sd.used&&sd.c!=2&&sd.c!=3){sd.used=1;if(Math.random()<LB[d.bl][1]){o.block=1;av+=LS[d.sh][1]}}
+ const q=pen(k,av),t=through(q.act,q.max,av);o.av=av;o.rounds=t.rounds;o.n=t.n||(crit&&you?1:0);
+ for(let i=0;i<o.n;i++){let v=k.w.b;for(let j=0;j<k.w.c;j++)v+=R(k.w.s);o.dm.push(v)}o.sum=sum(o.dm);
+ const z=zap(x);if(z[1]){o.z=z[0]+R(z[1]-z[0]+1)-1;o.sum+=o.z}
+ if(k.w.k=='a'&&styOf(x)[1]=='a'){const lim=Math.max(0,Math.ceil(k.m/2))+(crit?1:0);if(sd.cr<lim&&Math.min(sd.cr,99)<tot(defRows(d).av)&&(crit||Math.random()<.75)){sd.cr++;o.crack=1}}
+ return o}
+// setup table: one column each
+const ATT=[['lv','Level',1,30],['str','Strength',8,40],['agi','Agility',8,40],['tou','Toughness',8,40],['wil','Willpower',8,40],['ego','Ego',8,40],['qn','Quickness',50,200]];
+const opt=(l,v,f)=>l.map((q,i)=>`<option value="${i}" ${i==v?'selected':''}>${f(q)}</option>`).join('');
+const stp=(id,k,i,v,a,b,l)=>`<div class="stp"><button data-d="-1" data-f="${id}" aria-label="Lower ${l}">−</button><input type="number" inputmode="numeric" id="${id}" data-k="${k}" data-i="${i}" min="${a}" max="${b}" value="${v}" aria-label="${l}"><button data-d="1" data-f="${id}" aria-label="Raise ${l}">+</button><span id="m${id}"></span></div>`;
+function gear(){const sel=(k,l,f)=>`<span>${l}</span>`+[0,1].map(i=>`<select id="x${i}${k}" data-k="${k}" data-i="${i}" aria-label="${LN[i]}: ${l}">${f(X[i])}</select>`).join('');
+ $('lg').innerHTML='<span></span><b>You</b><b>Rival</b>'+ATT.map(([k,l,a,b])=>`<span>${l}</span>`+[0,1].map(i=>stp(`x${i}${k}`,k,i,X[i][k],a,b,`${LN[i]} ${l}`)).join('')).join('')
+ +sel('w','Weapon',x=>opt(LW,x.w,w=>`${w.n} →/${4+w.cap+w.th} ♥${wdie(w)}`))+sel('mod','Enhanced',x=>opt(LM,x.mod,q=>q[0]))+sel('sty','Style',()=>'')
+ +sel('arm','Body',x=>opt(LA,x.arm,a=>`${a[0]} ♦${a[1]} ○${nn(a[2])}`))+sel('helm','Head',x=>opt(['bare','steel helmet ♦2 ○−3'],x.helm,q=>q))
+ +sel('sh','Shield',x=>opt(LS,x.sh,a=>a[1]?`${a[0]} ♦${a[1]} ○${nn(a[2])}`:'none'))+sel('bl','Blocking',x=>opt(LB,x.bl,q=>q[0]))+sel('c','Condition',x=>opt(LC,x.c,q=>q))
+ +'<span>Sunder lv</span>'+stp('lsm','sm',0,sm,1,15,'Sunder Mind level')}
+function put(i,k,v){if(k=='sm')sm=v;else{X[i][k]=v;if(k=='w'&&styOf(X[i])!=LY[X[i].sty])X[i].sty=0}pre=-1;all()}
+$('lg').onclick=e=>{const b=e.target.closest('[data-d]');if(!b)return;const n=$(b.dataset.f),v=Math.max(+n.min,Math.min(+n.max,+n.value+b.dataset.d*(n.dataset.k=='qn'?5:1)));n.value=v;put(+n.dataset.i,n.dataset.k,v)};
+$('lg').onchange=e=>{const n=e.target,k=n.dataset.k;if(!k)return;let v=+n.value;if(n.type=='number'){v=Math.max(+n.min,Math.min(+n.max,Math.round(v)||+n.min));n.value=v}put(+n.dataset.i,k,v)};
+function marks(){for(const i of[0,1]){for(const[k]of ATT)$(`mx${i}${k}`).textContent=k=='lv'||k=='qn'?'':sg(mod(X[i][k]));const w=LW[X[i].w];$(`x${i}sty`).innerHTML=LY.map((y,j)=>y[1]=='*'||y[1]==w.k?`<option value="${j}" ${j==X[i].sty?'selected':''}>${y[0]}</option>`:'').join('')}}
+const arrow=x=>{const w=LW[x.w],st=w.th+(x.mod==1?1:0);return x.mod==3?'vibro':`${nn(4+Math.min(mod(x.str),w.cap)+st)}/${4+w.cap+st}`};
+// Sunder Mind
+const mind=()=>{const lv=Math.max(1,sm+mod(X[0].ego)),odd=lv%2;return{lv,p:Math.max(mod(X[0].ego),lv-2),s:odd?3:4,b:Math.floor((lv-1)/2),ma:maOf(X[1])}};
+// the math, as equations
+const term=q=>`<span>${sg(q[1])} <u>${q[0]}</u></span>`;
+const eq=(n,r,v)=>`<div class="eq"><b>${n}</b><span>${r}</span><em>${v}</em></div>`;
+const pc=p=>p>.995?'100%':p<.005?(p>1e-5?'<1%':'0%'):Math.round(p*100)+'%';
+function math(){const x=X[dir],d=X[1-dir],a=avgSwing(x,d,!dir),{k,D,av,dv}=a,q=pen(k,av),w=LW[x.w],hp=hpOf(d);
+ const pr0=k.vib?[['target’s armor',av],...k.plus]:[['strength',k.m],...(k.m>k.cap?[[`over cap ${k.cap}`,k.cap-k.m]]:[]),...k.plus];
+ let act=q.act,reach=1,rt='';const ge=[];for(let i=0;i<40&&reach>1e-6;i++){const e=Math.min(act,q.max),p=pr(av-e+1),t=1-(1-p)**3,nd=av-e+3;ge.push(reach*t);if(i<4)rt+=`<tr><td>${i+1}</td><td>${nn(e)}</td><td>${nd<=1?'any':nd>10?'10+luck':nd+'+'}</td><td>${pc(p)}</td><td>${pc(t)}</td><td>${pc(reach)}</td></tr>`;reach*=p**3;act-=2}
+ const G=i=>ge[i]||0,ds=[1-G(0),G(0)-G(1),G(1)-G(2),G(2)-G(3),G(3)],dc=['#3f5f5b','#77bfcf','#d9ca4e','#ff7a3d','#e383df'];
+ const c=[['+2 strength',{str:x.str+2}],['+2 agility',{agi:x.agi+2}]];if(x.mod!=1)c.push(['sharp edge',{mod:1}]);if(x.mod!=3)c.push(['vibro blade',{mod:3}]);if(w.k=='l'){if(x.sty!=1)c.push(['aggressive',{sty:1}]);if(x.sty!=3)c.push(['dueling',{sty:3}])}if(w.k=='a'&&x.sty!=5)c.push(['axe skills',{sty:5}]);
+ const u=c.map(([n,o])=>[n,avgSwing({...x,...o},d,!dir).dmg]).sort((p,q)=>q[1]-p[1]),mx=Math.max(...u.map(q=>q[1]),a.dmg,.01),m=mind(),o=odds(m.p,99,m.ma),per=o.mean*((m.s+1)/2+m.b);
+ $('pm').innerHTML=`<div class="row" style="gap:0"><button data-dir="0" aria-pressed="${!dir}">you → rival</button><button data-dir="1" aria-pressed="${!!dir}">rival → you</button></div>
+ <div class="sumr"><span><b>${a.hit}%</b>to hit</span><span><b>${a.dmg.toFixed(1)}</b>damage/swing</span><span><b>${a.dmg<.05?'never':'~'+Math.max(1,Math.round(hp/a.dmg))}</b>swings to kill</span></div>`
+ +eq('to hit',`<span>1d20</span>`+k.hit.map(term).join(''),`need ${a.need}+`)+eq('vs DV',D.dv.map(term).join(''),`○${nn(dv)}`)
+ +eq('PV',pr0.map(term).join('')+(k.vib?'':`<span><u>(your label’s ${arrow(x).split('/')[0]} includes a flat 4)</u></span>`.replace('your',dir?'its':'your')),`→${nn(Math.min(q.act,q.max))}`)+eq('vs AV',D.av.map(term).join('')+(d.sh?`<span>${sg(LS[d.sh][1])} <u>if blocked, ${LB[d.bl][1]*100}%</u></span>`:''),`♦${av}`)
+ +eq('dmg',`<span>${wdie(w)} <u>each, avg ${wavg(w)}</u></span>${x.mod==2?`<span>+${zap(x).join('–')} <u>electric per hit</u></span>`:''}`,`♥${wdie(w)}`)
+ +`<div class="blk"><table><tr><th>round</th><th>PV</th><th>need</th><th>each die</th><th>gets thru</th><th>reached</th></tr>${rt}</table></div>
+ <div class="blk"><div class="dist" role="img" aria-label="How many times a landed hit gets through">${ds.map((v,i)=>`<i style="width:${v*100}%;background:${dc[i]}"></i>`).join('')}</div><div class="nbk">${ds.map((v,i)=>`<span><b style="color:${i?dc[i]:'#b1c9c3'}">x${i}${i==4?'+':''}</b> ${pc(v)}</span>`).join('')}<span style="color:var(--m)">per landed hit</span></div></div>
+ <div class="blk"><h3>What one change is worth</h3>${u.map(([n,z])=>`<div class="up"><span>${n}</span><div class="t"><i style="width:${z/mx*100}%;${z<a.dmg-.005?'background:var(--r)':''}"></i></div><b>${z.toFixed(1)}</b><s style="color:var(${z<a.dmg-.005?'--r':'--g'})">${sg(Math.round((z-a.dmg)*10)/10)}</s></div>`).join('')}</div>`
+ +(dir?'':`<div class="blk"><h3>Sunder Mind instead</h3>${eq('PV',`<span>${m.p} <u>${m.p==mod(X[0].ego)?'from ego':'from level '+m.lv+', minus 2'}</u></span><span><u>vs MA</u> 4 ${term(['willpower',mod(X[1].wil)])}</span>`,`${per.toFixed(1)}/round`)}</div>`)}
+$('pm').onclick=e=>{const b=e.target.closest('[data-dir]');if(b){dir=+b.dataset.dir;math()}};
+// the duel. Everyone gains Quickness as energy each segment and acts at 1,000.
+let B;
+const newB=()=>({hp:X.map(hpOf),st:X.map(x=>({c:x.c,cr:0,used:0,t:x.c==3?2:x.c==4?3:0})),e:[0,0],i:0,f:[0,0],sm:0,st2:0});
+function nextUp(b){for(;;){for(;b.i<2;b.i++){if(!b.f[b.i]){b.e[b.i]+=X[b.i].qn;b.f[b.i]=1}if(b.e[b.i]>=1000)return b.i}b.i=0;b.f=[0,0]}}
+const dead=b=>b.hp[0]<=0||b.hp[1]<=0;
+// one action by whoever is next; psy = you use Sunder Mind if you can. say(text,class,detail) is optional
+function act(b,psy,say){const i=nextUp(b),j=1-i,s=b.st[i],t=b.st[j],P=say||(()=>{});b.e[i]-=900+Math.random()*200;s.used=0;const me=!i;
+ if(s.c==2){P(me?'You are asleep.':'The rival is asleep.','sys');return i}
+ if(s.c==1){s.c=0;P(me?'You stand up.':'The rival stands up.',me?'me':'foe');return i}
+ if(s.c==3){if(!--s.t)s.c=0;P(me?'You are stunned!':'The rival is stunned!','sys');return i}
+ if(me&&psy&&b.sm<10){const m=mind(),q=through(m.p,99,m.ma);let x=0;const dm=[];for(let k=0;k<q.n;k++){const v=R(m.s)+m.b;dm.push(v);x+=v}
+  if(!b.sm)P('You reach into the rival’s mind.','me');b.sm++;b.st2+=x;b.hp[1]-=x;P(x?`Round ${b.sm}: you sunder the rival’s mind (x${q.n}) for ${x} damage!`:`Round ${b.sm}: the rival’s mind holds.`,'me',[`PV ${m.p} vs MA ${nn(m.ma)}`,...rd(q.rounds),dm.length?`${dm.length} × 1d${m.s}${m.b?'+'+m.b:''}: ${dm.join(' + ')}`:'']);
+  if(b.sm>5){b.hp[0]--;b.hp[1]--;P('You both bleed from the nose for 1 damage.','sys')}
+  if(b.sm==10&&b.hp[1]>0){b.hp[1]-=b.st2;P(`The bond snaps for ${b.st2} more damage!`,'me')}
+  if(x&&t.c==2){t.c=4;t.t=3;P('The rival wakes, dazed.','sys')}return i}
+ if(me&&b.sm&&b.sm<10){b.sm=99;P('The psychic bond breaks.','sys')}
+ const a=strike(X[i],X[j],s,t,me),w=LW[X[i].w].n,cl=me?'me':'foe';if(s.c==4&&!--s.t)s.c=0;b.hp[j]-=a.sum;
+ if(say){const h=[`d20 ${a.r} ${sg(a.hb)} = ${a.tot} vs DV ${nn(a.dv)}${a.crit?', natural 20':''}`];if(a.ok){if(a.block)h.push(`shield blocks: AV ${a.av}`);h.push(...rd(a.rounds));if(a.dm.length)h.push(`${a.dm.length} × ${wdie(LW[X[i].w])}: ${a.dm.join(' + ')}`)}
+  const cr=a.crit?'Critical! ':'';if(!a.ok)P(me?`You miss! [${a.tot} vs ${nn(a.dv)}]`:`The rival misses you! [${a.tot} vs ${nn(a.dv)}]`,cl,h);
+  else if(!a.n)P(cr+(me?`You don’t penetrate the rival’s armor with your ${w}! [${a.tot}]`:`The rival doesn’t penetrate your armor with its ${w}! [${a.tot}]`),cl,h);
+  else P(cr+(me?`You hit (x${a.n}) for ${sum(a.dm)} damage with your ${w}! [${a.tot}]`:`The rival hits (x${a.n}) for ${sum(a.dm)} damage with its ${w}. [${a.tot}]`),cl,h);
+  if(a.z!=null)P(`${me?'The rival takes':'You take'} ${a.z} electrical damage.`,cl);if(a.crack)P(`${me?'You cleave through the rival’s':'The rival cleaves through your'} armor. (−${t.cr} AV)`,'sys')}
+ if(a.sum&&t.c==2){t.c=4;t.t=3;P(me?'The rival wakes, dazed.':'You wake, dazed.','sys')}return i}
+const rd=rs=>rs.slice(0,5).map((r,i)=>`armor ${i+1}: ${r.t.map(q=>q.f+(q.y?'✓':'✗')).join(' ')}  (${r.need<=1?'any':r.need>10?'10 + luck':r.need+'+'})`).concat(rs.length>5?[`…${rs.length-5} more rounds`]:[]);
+const P=(t,c='',h)=>{const l=$('llog'),n=document.createElement('li');n.className=c;n.textContent=t;if(h){const s=document.createElement('small');s.style.whiteSpace='pre-line';s.textContent=h.filter(Boolean).join('\n');s.hidden=!rolls;n.append(s)}l.append(n);while(l.children.length>300)l.firstChild.remove();l.scrollTop=1e9};
+function stat(){$('lst').innerHTML=[0,1].map(i=>{const x=X[i],s=B.st[i],D=defRows(x,s.c,s.cr),m=hpOf(x),h=Math.max(0,B.hp[i]);return`<div><div class="nb"><b style="color:var(--w)">${LN[i]}</b><span>LV ${x.lv}</span>${s.c?`<span style="color:var(--p)">${['','prone','asleep','stunned','dazed'][s.c]}</span>`:''}</div><div class="hp"><i style="width:${h/m*100}%"></i><span>HP: ${h} / ${m}</span></div><div class="nb"><span>QN:${x.qn}</span><span style="color:var(--b)">♦AV:${tot(D.av)}</span><span style="color:var(--y)">○DV:${nn(tot(D.dv))}</span><span style="color:var(--p)">MA:${nn(maOf(x))}</span><span style="color:var(--c)">→${arrow(x)}</span><span style="color:var(--r)">♥${wdie(LW[x.w])}</span></div></div>`}).join('')}
+function reb(q){B=newB();$('llog').innerHTML='';P('You face the rival.','sys');if(q){if(innerWidth<720&&pre>=0)P(LP[pre][1]);P('Attack when ready.')}stat()}
+// your button press: act, then let the rival go until it is your turn again
+function go2(psy){if(dead(B))reb();if(tab!=1&&innerWidth<720){tab=1;tabs()}let n=0;while(!dead(B)&&n++<40){const i=act(B,psy,P);if(!i)break}while(!dead(B)&&n++<40&&nextUp(B))act(B,psy,P);end()}
+function end(){if(B.hp[1]<=0)P(`You kill the rival! ${Math.max(0,B.hp[0])} HP left.`,'sys');else if(B.hp[0]<=0)P('You die.','sys');stat()}
+const auto=()=>{if(dead(B))reb();if(innerWidth<720){tab=1;tabs()}const psy=B.sm>0&&B.sm<10;let n=0;while(!dead(B)&&n++<600)act(B,psy,P);if(dead(B))end();else{P('600 actions and nobody is dead. Somebody needs a better weapon.','sys');stat()}};
+function many(){if(innerWidth<720){tab=1;tabs()}P('Simulating 2,000 duels…','sys');for(const[psy,l]of[[0,'Weapon only'],[1,'Sunder Mind first']]){let w=0,o=0,n=0;for(let i=0;i<1000;i++){const b=newB();let c=0;while(!dead(b)&&c++<600)act(b,psy);n+=c;if(b.hp[1]<=0)w++;else if(b.hp[0]<=0)o++}P(`${l}: won ${w}, lost ${o}${1000-w-o?`, undecided ${1000-w-o}`:''}, about ${Math.round(n/1000)} actions each.`,'sys')}}
+const CMD={1:()=>go2(0),2:()=>{if(B.sm>=10&&!dead(B))P('Sunder Mind is on cooldown for this duel.','sys');else go2(1)},3:auto,4:()=>reb(1),5:many,r:()=>{rolls=1-rolls;$('llog').querySelectorAll('small').forEach(s=>s.hidden=!rolls);tabs()}};
+for(const[i,k]of[['lb',1],['lm',2],['la',3],['ln',4],['lk',5],['lrol','r']])$(i).onclick=()=>CMD[k]();
+addEventListener('keydown',e=>{if($('lab').hidden||e.ctrlKey||e.metaKey||e.altKey||/INPUT|SELECT|TEXTAREA/.test(e.target.tagName))return;if(CMD[e.key]){e.preventDefault();CMD[e.key]()}});
+// wiring
+function tabs(){[...$('ltabs').children].forEach((b,i)=>b.setAttribute('aria-pressed',i==tab));$('lpn').dataset.p=tab;$('lrol').setAttribute('aria-pressed',!!rolls);$('llog').scrollTop=1e9}
+function all(){marks();math();reb(1);$('lpre').value=pre;$('lwhy').textContent=pre<0?'Your own setup.':LP[pre][1];tabs();store()}
+$('lpre').innerHTML='<option value="-1">Custom</option>'+LP.map((p,i)=>`<option value="${i}">${p[0]}</option>`).join('');
+$('lpre').onchange=e=>{pre=+e.target.value;if(pre>=0){X=fresh(LP[pre][2],LP[pre][3]);gear()}all()};
+$('ltabs').onclick=e=>{const b=e.target.closest('button');if(b){tab=+b.dataset.t;tabs()}};
+$('tie').addEventListener('input',()=>all());$('lback').onclick=()=>{location.hash='play'};
+gear();all();
+}
+// steps
+const T=[['game','What is this game?'],['table','Why dice?'],['dice','Kinds of dice'],['hit','Did you hit?'],['armor','Did you get through?'],['hurt','How much damage did it do?'],['fight','Your first fight'],['you','Your character'],['shorthand','What 1d6 means'],['symbols','The symbols'],['arena','Practice arena'],['play','Ready to play'],['lab','Advanced lab']];
+let at=0;$('jump').innerHTML=T.map((t,i)=>`<option value="${i}">${i+1}. ${t[1]}</option>`).join('');
+function show(focus){const i=T.findIndex(t=>'#'+t[0]==location.hash);at=i<0?0:i;T.forEach((t,j)=>$(t[0]).hidden=j!=at);$('stepn').textContent=`Step ${at+1} of 13`;$('bar').style.width=(at+1)/13*100+'%';$('jump').value=at;document.body.classList.toggle('adv',at==12);$('back').style.visibility=at?'':'hidden';$('next').textContent=at<T.length-1?(at==11?'Last step: ':'Next: ')+T[at+1][1]:'Back to the start';if(focus){$(T[at][0]).querySelector('h1,h2').focus({preventScroll:true});scrollTo(0,0)}}
+const go=i=>{location.hash=T[(i+T.length)%T.length][0]};
+$('next').onclick=()=>go(at+1);$('back').onclick=()=>go(at-1);$('jump').onchange=e=>go(+e.target.value);addEventListener('hashchange',()=>show(1));
+map();hs();as();hl();g0();yo();nd();qz();build();show();
+}
+</script></body></html>
