@@ -17,7 +17,6 @@ main>section{padding:clamp(22px,4vw,48px) max(5vw,18px) 150px;max-width:1080px;m
 .two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:26px 48px;align-items:start}
 .play{background:var(--deep);border-radius:8px;padding:clamp(16px,2.6vw,26px)}.out{font-size:20px;font-weight:700;min-height:3.1em;margin:16px 0 0}
 .word{background:var(--gold);color:#241b05;border-radius:8px;padding:14px 18px;margin:18px 0;max-width:60ch}.word b{font-size:20px}.word p{margin:10px 0 0}.word p:first-child{margin:0}
-.core{border-top:2px solid var(--line);padding-top:12px;margin-top:18px;font-size:16.5px;color:var(--soft)}.core b{color:var(--ink)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style></head><body>
 
@@ -37,7 +36,7 @@ footer{position:fixed;left:0;right:0;bottom:0;background:var(--deep);border-top:
 <p>It’s a computer game about surviving in a strange, far-future desert. You make one character, wander out of a village, explore ruins, meet odd creatures, and fight the ones that want to eat you.</p>
 <p>The graphics are simple: small tiles on a grid. The depth is in the decisions, because <b>nothing moves until you do</b>. You take a step, then everyone else takes one. You can think for as long as you like.</p>
 <p>Characters die a lot. That’s normal. In “Classic” mode death is final, but “Roleplay” mode brings you back at the last village you reached.</p>
-<p class="core"><b>This guide teaches the core idea.</b> It covers one thing, the melee attack, which means fighting at arm’s length. Real play adds more, and each step says what it leaves out. Here, for example, turns aren’t always one for one: every creature has a <b>Quickness</b> score (QN). 100 is normal, and a higher score acts more often.</p>
+<div class="word">Term: <b>Quickness</b> (QN)<br>How often a creature acts. 100 is normal, and a higher score gets extra turns.</div>
 </div><div class="play"><h3>Try it: walk toward the creature</h3><div class="grid" id="map" role="img" aria-label="A small map with you and a creature"></div>
 <div class="pad"><span></span><button data-m="0,-1" aria-label="Up">↑</button><span></span><button data-m="-1,0" aria-label="Left">←</button><button data-m="0,1" aria-label="Down">↓</button><button data-m="1,0" aria-label="Right">→</button></div><p class="out" id="mapo" aria-live="polite">You are on the left. It is waiting for you to move.</p></div></div></section>
 
@@ -46,7 +45,6 @@ footer{position:fixed;left:0;right:0;bottom:0;background:var(--deep);border-top:
 <p>One person describes the world: “A wolf blocks the path.” You say what you do: “I swing my sword at it!”</p>
 <p>But does the sword hit? If you decide, you’d always win. If the storyteller decides, it feels unfair. So you <b>roll a die</b> and let luck decide.</p>
 <p>Caves of Qud borrows that idea. When you attack, the computer rolls for you, out of sight.</p>
-<p class="core"><b>This is the core idea.</b> One roll against one target number is behind everything that follows. The real game also adds bonuses and penalties, which start in step 8.</p>
 </div><div class="play"><svg viewBox="0 0 360 156" style="width:100%;display:block" role="img" aria-label="Four people around a table with a die in the middle"><g fill="#ecc65b"><circle cx="110" cy="22" r="18"/><circle cx="250" cy="22" r="18"/></g><path d="M80 66q30-44 60 0zM220 66q30-44 60 0z" fill="#84cff5"/><ellipse cx="180" cy="104" rx="128" ry="50" fill="#7c4133"/><ellipse cx="180" cy="96" rx="128" ry="50" fill="#c4683c"/><g fill="#7a4a2c"><circle cx="28" cy="76" r="18"/><circle cx="332" cy="76" r="18"/></g><path d="M2 134q26-60 52 0zM306 134q26-60 52 0z" fill="#ee7444"/><path d="M104 96l28-12 24 12-28 12zM210 104l26-10 22 12-26 10z" fill="#f3ecd7"/><rect x="168" y="78" width="28" height="28" rx="4" fill="#fff"/><g fill="#1c0a03"><circle cx="175" cy="85" r="2.6"/><circle cx="189" cy="85" r="2.6"/><circle cx="182" cy="92" r="2.6"/><circle cx="175" cy="99" r="2.6"/><circle cx="189" cy="99" r="2.6"/></g></svg>
 <h3 style="margin-top:16px">Try it: jump across a pit</h3><p>The storyteller says you need a 4 or more.</p><div class="row"><button class="go" id="jumpb">Roll the die</button><span id="jumpd"></span></div><p class="out" id="jumpo" aria-live="polite"></p></div></div></section>
 
@@ -56,7 +54,6 @@ footer{position:fixed;left:0;right:0;bottom:0;background:var(--deep);border-top:
 <p>More sides means a wider range of luck. A four-sided die can only give you 1 to 4. A twenty-sided die can give you anything from 1 to 20.</p>
 <p>Different jobs use different dice. A small knife might use a small die, and a big sword a bigger one.</p>
 <p>The game generates a random number in the same range, so the odds are nearly identical.</p>
-<p class="core"><b>This is the core idea.</b> What matters is the range. Qud also rolls several dice at once and adds fixed numbers to them, which step 9 covers.</p>
 </div><div class="play"><h3>Try it: tap a die to roll it</h3><div class="dset" id="dset"></div><p class="out" id="dseto" aria-live="polite"></p></div></div></section>
 
 <style>
@@ -72,7 +69,6 @@ footer{position:fixed;left:0;right:0;bottom:0;background:var(--deep);border-top:
 <div class="word"><p>Term: <b>dodge</b><br>How hard something is to hit. You have one too, and a high one helps attacks miss you.</p>
 <p>Term: <b>critical hit</b><br>A roll of 20. Besides always hitting, it helps you get through armor.</p>
 <p>Terms: <b>prone, asleep, stunned, dazed</b><br>Temporary conditions. Prone means knocked down. All four make a creature easier to hit, and the first three also cost it turns.</p></div>
-<p class="core"><b>This is the core idea.</b> In play, your own bonuses are added to the roll, and conditions like those lower a target’s dodge.</p>
 </div><div class="play"><h3>Try it: pick a target and swing</h3><div class="pick" id="hitp"></div><button class="go" id="hitb">Swing</button><div class="faces" id="hitf"></div><div class="cap"><span style="--c:#33704f">these numbers hit</span><span style="--c:var(--gold)">what you rolled</span></div><p class="out" id="hito" aria-live="polite"></p></div></div></section>
 
 <style>.tries{display:flex;gap:12px;flex-wrap:wrap;margin-top:14px}.try{text-align:center;font-size:15px;line-height:1.3;width:76px}.try .die{display:block;margin:0 auto 4px}.rnd{margin-top:14px}</style>
@@ -83,7 +79,6 @@ footer{position:fixed;left:0;right:0;bottom:0;background:var(--deep);border-top:
 <div class="word"><p>Term: <b>armor</b><br>How tough something is to get through. Dodge makes attacks miss. Armor stops hits from getting through.</p>
 <p>Term: <b>penetration</b><br>Getting through armor. Each set of three tries is one round of it.</p>
 <p>Term: <b>block</b><br>What a shield sometimes does to a hit. It adds the shield’s armor for that hit only.</p></div>
-<p class="core"><b>This is the core idea.</b> In play, Strength and better weapons make each try easier, and a skilled axe fighter can crack armor, which lowers it for later hits.</p>
 </div><div class="play"><h3>Try it: hit things with a sword</h3><div class="pick" id="armp"></div><button class="go" id="armb">Hit it</button><div id="armt"></div><p class="out" id="armo" aria-live="polite"></p></div></div></section>
 
 <style>.life{height:26px;background:#4a2015;border-radius:5px;overflow:hidden}.life i{display:block;height:100%;background:var(--leaf);transition:width .3s}</style>
@@ -91,8 +86,8 @@ footer{position:fixed;left:0;right:0;bottom:0;background:var(--deep);border-top:
 <p>You hit, and you got through. Now the weapon rolls its own die to see how much damage it does.</p>
 <p>A steel sword rolls a six-sided die, so 1 is a scratch and 6 is a nasty cut.</p>
 <p>Remember that a great blow can get through more than once. <b>You roll the damage once for every time you got through</b>, and add it all up.</p>
-<div class="word">Term: <b>health</b><br>How much damage something can take, also written HP for “hit points”. At zero, it dies. The same goes for you.</div>
-<p class="core"><b>This is the core idea.</b> Some weapons roll more dice or add a fixed amount. Some are enhanced too: a sharp edge gets through armor more easily, an electrified blade adds a shock, and a vibro blade adapts to whatever armor it meets.</p>
+<div class="word"><p>Term: <b>health</b><br>How much damage something can take, also written HP for “hit points”. At zero, it dies. The same goes for you.</p>
+<p>Term: <b>enhancement</b><br>An upgrade to a weapon. A sharp edge gets through armor more easily, an electrified blade adds a shock, and a vibro blade adapts to whatever armor it meets.</p></div>
 </div><div class="play"><h3>Try it: how many times did you get through?</h3><div class="pick" id="hurp"></div><button class="go" id="hurb">Roll damage</button><div class="tries" id="hurtd"></div><div style="margin-top:16px"><b id="hurn"></b><div class="life"><i id="hurl"></i></div></div><p class="out" id="huro" aria-live="polite"></p></div></div></section>
 
 <style>
@@ -114,7 +109,6 @@ footer{position:fixed;left:0;right:0;bottom:0;background:var(--deep);border-top:
 <p>Term: <b>stance</b><br>A way of fighting that you learn as a skill. An aggressive stance gets through armor better but hits less often. A defensive one dodges better.</p>
 <p>Term: <b>mutation</b><br>An unusual power, such as growing a shell. <b>Sunder Mind</b> is one that attacks the target’s mind, so ordinary armor doesn’t help.</p>
 <p>Term: <b>mental armor</b> (MA)<br>Armor for the mind. Willpower raises it.</p></div>
-<p class="core"><b>This is the core idea.</b> Attributes are one source of bonuses. In play, skills, gear and mutations add their own.</p>
 </div><div class="play"><h3>Try it: change yourself, watch the odds</h3>
 <div class="att"><label for="ystr">Strength</label><input type="range" id="ystr" min="10" max="24" step="2" value="16"><output id="oystr"></output></div><p class="eff" id="estr"></p>
 <div class="att"><label for="yagi">Agility</label><input type="range" id="yagi" min="10" max="24" step="2" value="16"><output id="oyagi"></output></div><p class="eff" id="eagi"></p>
@@ -128,7 +122,6 @@ footer{position:fixed;left:0;right:0;bottom:0;background:var(--deep);border-top:
 <p>Sometimes there’s a <b>plus or minus</b> on the end, like <b>1d3+1</b>. Roll first, then add or subtract that number. It isn’t another die, and it never changes.</p>
 <p>Why bother? The die is the lucky part, and the plus is the part you can count on. A steel battle axe does 1d3+1, so even its worst roll does 2 damage. A minus does the opposite: it drags every roll down, and a bad one can end up below zero.</p>
 <p>Your character works the same way. Being strong or quick is really a plus added to your rolls, and being weak or clumsy is a minus.</p>
-<p class="core"><b>This is the core idea.</b> A real roll can have several of these bonuses at once, all added into one number.</p>
 </div><div class="play"><h3>Try it: read each one</h3><div class="row" id="np"></div><div class="nota" id="nn"></div><div class="mean" id="nm"></div><div class="row" style="margin-top:16px"><button class="go" id="nb">Roll it</button></div><p class="out" id="no" aria-live="polite"></p></div></div></section>
 
 <style>
@@ -141,12 +134,10 @@ footer{position:fixed;left:0;right:0;bottom:0;background:var(--deep);border-top:
 <div><i class="c3">○</i><span><b>Circle</b><br>Dodge. Also written DV, for “dodge value”.</span></div>
 <div><i class="c4">→</i><span><b>Arrow</b><br>How well a weapon gets through armor. Also written PV, for “penetration value”.</span></div></div>
 <div class="play"><h3>Try it: read the label</h3><div class="lab" id="ql"></div><p id="qq" style="font-size:20px"></p><div class="row" id="qa"></div><p class="out" id="qo" aria-live="polite"></p>
-<p class="s" style="margin-top:14px"><b>The one trick to remember:</b> compare your arrow with its diamond. Equal means you’ll usually get through once. Much higher, and you’ll hurt it badly. Lower, and you’ll often bounce off.</p>
-<p class="core"><b>This is the core idea.</b> It’s a quick estimate. The advanced lab at the end shows the exact odds.</p></div></div></section>
+<p class="s" style="margin-top:14px"><b>The one trick to remember:</b> compare your arrow with its diamond. Equal means you’ll usually get through once. Much higher, and you’ll hurt it badly. Lower, and you’ll often bounce off.</p></div></div></section>
 
 <style>.gear{display:grid;gap:12px;margin-top:10px}.gear label{display:block}#log{list-style:none;margin:14px 0 0;padding:0;max-height:180px;overflow:auto;font-size:16px;color:var(--soft)}#log li{padding:6px 0;border-top:1px solid var(--line)}</style>
 <section id="arena"><h2 tabindex="-1">Practice arena</h2><p>Everything together now. Fight, change your gear, and see what helps. Dying here costs nothing.</p>
-<p class="core"><b>These are the core rules only.</b> Skills, mutations, shields, crowds and ranged weapons are left out.</p>
 <div class="two"><div><div class="arena" id="aar"></div><div class="row"><button class="go" id="ab">Attack</button><button id="aa">Fight to the end</button><button id="an">Start over</button></div><p class="out" id="ao" aria-live="polite"></p><ol class="q" id="aq"></ol><ol id="log" aria-label="What happened so far"></ol></div>
 <div class="play"><h3>Your setup</h3><div class="gear"><label>Fight a<select id="enemy"></select></label><label>Weapon<select id="weapon"></select></label><label>Clothing or armor<select id="armorsel"></select></label></div>
 <div style="margin-top:10px"><div class="att"><label for="str">Strength</label><input type="range" id="str" min="10" max="28"><output id="ostr"></output></div><div class="att"><label for="agi">Agility</label><input type="range" id="agi" min="10" max="28"><output id="oagi"></output></div><div class="att"><label for="tou">Toughness</label><input type="range" id="tou" min="10" max="28"><output id="otou"></output></div></div>
@@ -155,8 +146,7 @@ footer{position:fixed;left:0;right:0;bottom:0;background:var(--deep);border-top:
 <style>.tips{margin:0;padding-left:1.3em}.tips li{margin-bottom:12px}details{background:var(--deep);border-radius:8px;padding:0 18px;margin-bottom:10px}summary{font-weight:700;font-size:19px;padding:14px 0;cursor:pointer;min-height:48px}details>*:last-child{margin-bottom:18px}
 .wb{display:grid;grid-template-columns:1fr 3em;gap:2px 12px;align-items:center;margin:10px 0}.wb span{grid-column:1/-1}.wb .t{height:18px;background:var(--off);border-radius:3px}.wb .t i{display:block;height:100%;background:var(--sky);border-radius:3px}.wb b{text-align:right}</style>
 <section id="play"><h2 tabindex="-1">You’re ready to play</h2><div class="two"><div><h3>Six habits that keep you alive</h3><ol class="tips">
-<li><b>Look first.</b> Press the L key to look at a creature before you fight it.</li><li><b>Compare arrow to diamond.</b> If your arrow is 6 or more higher, a hit always gets through.</li><li><b>Get armor early.</b> Aim for 6 as soon as you can, and about 10 by the middle of the game.</li><li><b>Can’t reach about 12 dodge? Pick armor instead.</b> A little dodge doesn’t help much.</li><li><b>Don’t get surrounded.</b> Snapjaws fight better in a crowd.</li><li><b>Walk away.</b> If your weapon keeps bouncing off, leave.</li></ol>
-<p class="core"><b>These are rules of thumb,</b> built on the core rules. The last step, the advanced lab, puts back much of what the earlier steps left out: levels, stances, shields, conditions and a mental attack. It’s denser than the rest, but you’ve now met the ideas behind it.</p></div>
+<li><b>Look first.</b> Press the L key to look at a creature before you fight it.</li><li><b>Compare arrow to diamond.</b> If your arrow is 6 or more higher, a hit always gets through.</li><li><b>Get armor early.</b> Aim for 6 as soon as you can, and about 10 by the middle of the game.</li><li><b>Can’t reach about 12 dodge? Pick armor instead.</b> A little dodge doesn’t help much.</li><li><b>Don’t get surrounded.</b> Snapjaws fight better in a crowd.</li><li><b>Walk away.</b> If your weapon keeps bouncing off, leave.</li></ol></div>
 <div><h3>When you want more detail</h3>
 <details><summary>What does an arrow like →5/7 mean?</summary><p>5 is what you get with your Strength now. 7 is the most that weapon can use. Past that, more Strength barely helps, so find a better weapon. To see both numbers, turn on advanced options, then UI, then “display detailed weapon penetration and damage in weapon names”.</p></details>
 <details><summary>Which weapon hurts most?</summary><p class="s">Average damage of one hit on a giant beetle (♦4), using the Strength you set in the arena.</p><div id="wbars"></div></details>
